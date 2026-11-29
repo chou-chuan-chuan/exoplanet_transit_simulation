@@ -9,7 +9,8 @@
     equal: { ...base, m1: 1, m2: 1, r1: 1, r2: 1, t1: 5772, t2: 5772, inc: 90 },
     grazing: { ...base, inc: 81 },
     none: { ...base, inc: 60 },
-    eccentric: { ...base, e: 0.4, omega: 40, inc: 89 }
+    eccentric: { ...base, e: 0.4, omega: 40, inc: 89 },
+    darkened: { ...base, e: 0.4, omega: 40, inc: 89, ld1: 'quadratic', ld2: 'linear' }
   };
   const specs = [
     ['m1', 'Star 1 mass', 0.1, 5, 0.01, ' M☉', 2],
@@ -193,7 +194,9 @@
       f.input.setAttribute('aria-valuetext', f.value.textContent);
     }
     $('binaryPlay').disabled = !d.valid;
-    $('primaryJump').disabled = $('secondaryJump').disabled = !d.eclipses;
+    const hasSecondary = Math.min(d.depth1, d.depth2) > 0;
+    $('primaryJump').disabled = !d.eclipses;
+    $('secondaryJump').disabled = !hasSecondary;
     $('primaryJump').textContent = d.equalDepth ? 'First eclipse center' : 'Primary eclipse center';
     $('secondaryJump').textContent = d.equalDepth ? 'Second eclipse center' : 'Secondary eclipse center';
     const status = !d.valid ? 'Invalid: stars touch at periastron. Reduce radii or increase period.'
@@ -214,6 +217,7 @@
     ].join('\n');
     $('binaryCurveDescription').textContent = !d.valid ? 'Contact systems are not modeled.'
       : !d.eclipses ? 'The stars orbit without projected overlap.'
+      : !hasSecondary ? `One eclipse per orbit at phase ${d.primaryPhase.toFixed(4)}.`
       : d.equalDepth ? 'Equal-depth eclipses have no unique primary.'
       : `Primary phase ${d.primaryPhase.toFixed(4)}; secondary phase ${d.secondaryPhase.toFixed(4)}. Pink markers share the orbital phase.`;
     drawOrbit($('binaryTop'), now, false);
@@ -252,9 +256,23 @@
     ];
     if (sky) stars.sort((a, b) => a.z - b.z);
     for (const star of stars) {
+      const cx = x(star.x), cy = y(sky ? star.y : star.v);
+      const radius = star.radius * scale;
+      const { u, v } = d['c' + star.id];
       ctx.fillStyle = colors[star.id - 1];
+      if (u || v) {
+        const gradient = ctx.createRadialGradient(cx, cy, 0, cx, cy, radius);
+        const rgb = colors[star.id - 1].slice(1).match(/../g).map(hex => parseInt(hex, 16));
+        for (let k = 0; k <= 32; k++) {
+          const mu = 1 - k / 32;
+          const intensity = 1 - u * (1 - mu) - v * (1 - mu) ** 2;
+          const channels = rgb.map(channel => Math.round(channel * intensity));
+          gradient.addColorStop(Math.sqrt(1 - mu * mu), 'rgb(' + channels.join(',') + ')');
+        }
+        ctx.fillStyle = gradient;
+      }
       ctx.beginPath();
-      ctx.arc(x(star.x), y(sky ? star.y : star.v), star.radius * scale, 0, Math.PI * 2);
+      ctx.arc(cx, cy, radius, 0, Math.PI * 2);
       ctx.fill();
     }
     ctx.strokeStyle = '#ffffff';
@@ -278,7 +296,8 @@
     const map = makeMapper(w, h, pad, 0, 1, 1 - depth - margin, 1 + margin);
     drawPlotFrame(ctx, w, h, pad, 0, 1, 1 - depth - margin, 1 + margin, 'Orbital phase · t / P', 'Normalized flux');
     drawLine(ctx, points.map(v => v.phase), points.map(v => v.flux), map, '#d9eaff', 2.5, []);
-    if (derived.eclipses) for (const phase of [derived.primaryPhase, derived.secondaryPhase]) {
+    for (const event of derived.events.filter(event => event.depth > 0)) {
+      const phase = event.phase;
       drawVerticalGuide(ctx, map.x(phase), pad.top, h - pad.bottom);
       ctx.fillStyle = '#d9dde1';
       ctx.textAlign = 'center';

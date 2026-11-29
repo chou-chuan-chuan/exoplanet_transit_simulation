@@ -1,35 +1,49 @@
 'use strict';
+
+// Browser-native text and HTML keep equations readable from a local file.
+const physicsSources = {
+  dynamics: ['NASA · binary orbits and the barycenter', 'https://imagine.gsfc.nasa.gov/features/yba/CygX1_mass/binary/equation_derive.html'],
+  kepler: ['NASA/JPL · Kepler’s equation and orbital coordinates', 'https://ssd.jpl.nasa.gov/planets/approx_pos.html'],
+  binary: ['Hilditch (2001) · An Introduction to Close Binary Stars', 'https://www.cambridge.org/core/books/an-introduction-to-close-binary-stars/29390D667C7BF531876FC96D5BCD1E17'],
+  transit: ['Winn (2010) · Transits and Occultations', 'https://arxiv.org/abs/1001.2010'],
+  overlap: ['Mandel & Agol (2002) · uniform disks, §2, Eq. 1, and quadratic limb darkening, §4', 'https://faculty.washington.edu/agol/MandelAgol2002.pdf'],
+  rings: ['Kreidberg (2015) · numerical integration over stellar annuli', 'https://arxiv.org/abs/1507.08285'],
+  constants: ['IAU Resolution B3 (2015) · nominal solar units', 'https://arxiv.org/abs/1510.07674'],
+  roche: ['Eggleton (1983) · Roche-lobe radius, Eq. 2', 'https://articles.adsabs.harvard.edu/pdf/1983ApJ...268..368E'],
+  exposure: ['Kipping (2010) · finite integration time', 'https://arxiv.org/abs/1004.3741']
+};
+
+// The SVG text uses the bundled radical glyph. Its 490-unit advance ends at
+// the rule junction (y = 735 in a 1024-unit em). The bar fits its contents.
+function squareRoot(term) {
+  return `<span class="math-root"><svg aria-hidden="true" width="490" height="920" viewBox="0 0 490 920"><text x="0" y="735">√</text></svg><span class="sr-math">square root of (</span><span class="radicand">${term}</span><span class="sr-math">)</span></span>`;
+}
+
 function updateEquations(binary = false, p = {}) {
-  const eq = (title, latex, text) => `<h3>${title}</h3><div class="equation">\\[${latex}\\]</div><p>${text}</p>`;
-  let html = '<p>Equations shown here match the active mode and enabled effects. Open this panel at any time. Angles in equations are in radians.</p>';
-  if (binary) {
-    html += eq('Two-body scale and barycenter', String.raw`a^3=\frac{G(M_1+M_2)P^2}{4\pi^2},\quad a_1=\frac{M_2a}{M_1+M_2},\quad a_2=\frac{M_1a}{M_1+M_2},\quad \mathbf r_1=-\frac{M_2\mathbf r}{M_1+M_2},\quad\mathbf r_2=\frac{M_1\mathbf r}{M_1+M_2}`, 'M₁, M₂: stellar masses; P: period; a: relative semimajor axis; a₁, a₂: barycentric semimajor axes. Newtonian, isolated two-body motion. [1]');
-    html += eq(p.e ? 'Eccentric orbit (enabled)' : 'Circular orbit (e = 0)', String.raw`M=2\pi t/P=E-e\sin E,\quad X=a(\cos E-e),\quad Y=a\sqrt{1-e^2}\sin E`, 'M: mean anomaly; E: eccentric anomaly, solved iteratively; e: eccentricity (0–0.8). Phase t/P starts at periastron. In a circular orbit E = M. [2]');
-    html += eq('Projection and foreground ordering', String.raw`x=X\cos\omega-Y\sin\omega,\quad v=X\sin\omega+Y\cos\omega,\quad y=v\cos i,\quad z=v\sin i,\quad d=\sqrt{x^2+y^2}`, 'ω: argument of periapsis of the relative vector from star 1 to star 2, measured from +x toward +v; i: inclination. +z is toward the observer. Star 2 is in front when z > 0. Eclipse centers minimize d separately on each foreground half-orbit; contacts solve d = R₁ + R₂. Primary is determined by actual depth, not fixed phase.');
-    html += eq('Bolometric light and flux conservation', String.raw`S_j=(T_j/5772\,\mathrm K)^4,\quad L_j=R_j^2S_j,\quad F=1-\frac{L_{\rm rear}b_{\rm rear}}{(L_1+L_2)(1+\ell_3)}`, `R in solar radii; T: effective temperature; L in solar luminosity units; S: disk-mean surface brightness relative to the Sun; b: occulted fraction of rear-star light. ℓ₃ = third-light flux / unobscured binary flux (${p.third || 0}). Limb profiles are normalized to conserve each star's R²T⁴ luminosity. This is a bolometric approximation, not a filter-specific spectrum. [3, 6]`);
-    html += eq('Radial velocities', String.raw`\dot E=\frac{2\pi/P}{1-e\cos E},\quad \dot v=a\dot E[-\sin E\sin\omega+\sqrt{1-e^2}\cos E\cos\omega],\quad V_j=-\dot z_j`, 'The code differentiates the same orbit used for the visualizations. Time is converted to seconds, lengths to meters and velocities to km/s. Positive RV is receding; systemic velocity is zero. The opposite stellar signs follow the barycentric mass factors. This convention avoids mixing stellar and relative periapsis angles. [5]');
-    if (p.ld1 !== 'uniform' || p.ld2 !== 'uniform') html += eq('Limb darkening (enabled per star)', String.raw`\mu=\sqrt{1-(r/R)^2},\quad I(\mu)/I(1)=1-u(1-\mu)-v(1-\mu)^2,\quad b=\frac{\sum_k I_k[A(r_k)-A(r_{k-1})]}{\sum_k I_k\pi(r_k^2-r_{k-1}^2)}`, `Star 1: ${p.ld1}; star 2: ${p.ld2}. Linear law uses v = 0; uniform uses u = v = 0. The supported subset u ≥ 0, v ≥ 0, u + v ≤ 1 guarantees non-negative, outward-decreasing intensity. 256 radial annuli with exact occulted annulus areas; midpoint intensities. Finite numerical precision, not the analytic quadratic solution of Mandel & Agol. [3, 4]`);
-    if (p.exposure) html += eq('Finite exposures', String.raw`\bar F(t)=\frac1{\Delta t}\int_{t-\Delta t/2}^{t+\Delta t/2}F(t')\,dt'`, 'Δt: exposure duration, at most 10% of P. Midpoint integration uses 32 samples in each interval split at eclipse contacts and centers. Periodic wrapping is included.');
-    if (p.noise) html += eq('Synthetic observations', String.raw`F_{\rm obs}=\bar F+10^{-6}\sigma_{\rm ppm}\sqrt{-2\ln U_1}\cos(2\pi U_2)`, 'σ: noise standard deviation in ppm of normalized flux; U₁, U₂: deterministic pseudorandom uniform draws. Independent Gaussian measurement-noise illustration, no stellar variability; observations may exceed 1. Noise does not alter dynamics or eclipse classification.');
-    html += eq('Detached-system checks', String.raw`a(1-e)>R_1+R_2,\quad \frac{R_L}{r_p}=\frac{0.49q^{2/3}}{0.6q^{2/3}+\ln(1+q^{1/3})},\quad r_p=a(1-e)`, 'Contact or colliding systems have no modeled flux. q is the mass of the star divided by its companion mass. Eggleton Roche radii trigger a warning only. Substitution of periastron separation for eccentric systems is a heuristic warning, not an eccentric Roche model. No tides, distortion, reflection, beaming, spots, mass transfer, relativistic or light-travel-time effects. [7]');
-  } else {
-    html += eq('Preserved circular planetary-transit model', String.raw`\phi=2\pi t/P,\quad x=(a/R_s)\sin\phi,\quad y=(a/R_s)\cos\phi\cos i,\quad d=\sqrt{x^2+y^2}`, 'P: period; a/Rs: scaled semimajor axis; i: inclination; t = 0 at mid-transit. The planet blocks the star only when cos φ ≥ 0. Planet light and stellar reflex motion are omitted.');
-    html += eq('Quadratic intensity and annulus quadrature', String.raw`\mu=\sqrt{1-r^2},\quad I=1-u_1(1-\mu)-u_2(1-\mu)^2,\quad F=1-\frac{\sum I_k 2\pi r_k\Delta r\,W_k}{\sum I_k 2\pi r_k\Delta r}`, 'Stellar radius is unity; p = Rp/Rs. N midpoint annuli have Δr = 1/N, rₖ = (k + 1/2)/N. W is the fraction of each annulus circumference hidden by the planet. Uniform comparison uses u₁ = u₂ = 0. [3, 4]');
-    html += eq('Occulted circumference and duration', String.raw`W=\frac1\pi\arccos\frac{r^2+d^2-p^2}{2rd},\quad b=(a/R_s)\cos i,\quad T_{14}=\frac P\pi\arcsin\frac{\sqrt{(1+p)^2-b^2}}{(a/R_s)\sin i}`, 'W is 0 for no occultation and 1 for a fully covered ring; the arccos expression applies to partial rings. Concentric rings are handled separately. T14 exists only for b < 1 + p. Depth is 1 − minimum sampled flux; ppm = depth × 10⁶.');
+  const sections = [];
+  function add(title, lines, explanation, sources) {
+    const links = sources.map(key => {
+      const [label, url] = physicsSources[key];
+      return `<a href="${url}" target="_blank" rel="noopener">${label}</a>`;
+    });
+    sections.push(`<section><h3>${title}</h3><div class="equation">${lines.map(line => `<div>${line}</div>`).join('')}</div><p>${explanation}</p><p class="equation-sources">${links.join('<br>')}</p></section>`);
   }
-  html += eq('Uniform-disk overlap', String.raw`A=R^2\arccos\frac{d^2+R^2-r^2}{2dR}+r^2\arccos\frac{d^2+r^2-R^2}{2dr}-\frac12\sqrt{(-d+R+r)(d+R-r)(d-R+r)(d+R+r)}`, 'R, r: disk radii; d: projected center separation. This partial-overlap expression is used for binaries; A = 0 for d ≥ R + r, A = π min(R,r)² for d ≤ |R − r|. Uniform rear-star blocked fraction is A/(πR²). The planetary mode uses the annulus quadrature above. [3]');
-  html += '<h3>Sources and numerical scope</h3><p>This is an educational model, not an observational fitting pipeline. Independent numerical tests cover limiting cases and convergence; no real-data calibration is claimed. Binary constants: GM☉ = 1.3271244 × 10²⁰ m³/s², R☉ = 6.957 × 10⁸ m, T☉ = 5772 K; one day = 86400 s. [6]</p><ol>' + [
-    ['https://imagine.gsfc.nasa.gov/features/yba/CygX1_mass/binary/equation_derive.html','NASA: Kepler’s third law and binary barycenter'],
-    ['https://cdaweb.gsfc.nasa.gov/pub/documents/archived_websites/pwg.gsfc.nasa.gov/stargaze/Smotion.htm','NASA: Kepler’s equation and eccentric motion'],
-    ['https://faculty.washington.edu/agol/MandelAgol2002.pdf','Mandel & Agol (2002), ApJL 580, L171: occultation and limb darkening'],
-    ['https://arxiv.org/abs/1507.08285','Kreidberg (2015): batman and numerical transit integration (reference, not a dependency)'],
-    ['https://arxiv.org/abs/2212.06966','Householder & Weiss (2023): periapsis conventions in radial velocities'],
-    ['https://arxiv.org/abs/1510.07674','IAU 2015 Resolution B3: nominal solar constants'],
-    ['https://articles.adsabs.harvard.edu/pdf/1983ApJ...268..368E','Eggleton (1983), ApJ 268, 368: Roche-lobe radius approximation']
-  ].map(([url,title])=>`<li><a href="${url}" target="_blank" rel="noopener">${title}</a></li>`).join('') + '</ol>';
-  const target = document.getElementById('equations');
-  if (window.MathJax?.typesetClear) MathJax.typesetClear([target]);
-  target.innerHTML = html;
-  if (window.MathJax?.typesetPromise) MathJax.typesetPromise([target]).catch(()=>{});
+  if (binary) {
+    add('Mass, period and the barycenter', ['a³ = G(M₁ + M₂)P² / (4π²)', 'a₁ = a M₂ / (M₁ + M₂),   a₂ = a M₁ / (M₁ + M₂)'], 'The period P and total mass set the relative semimajor axis a. The stars lie on opposite sides of the barycenter, with the more massive star following the smaller orbit.', ['dynamics', 'binary']);
+    add(p.e ? 'Eccentric orbit' : 'Circular orbit', ['M = 2πt/P = E − e sin E', `X = a(cos E − e),   Y = a${squareRoot('1 − e²')} sin E`], 'M is mean anomaly and E is eccentric anomaly. Time is measured from periastron for an eccentric orbit. For the default circular orbit, E = M and phase zero lies along +x.', ['kepler']);
+    add('Sky position and eclipse contacts', ['x = X cos ω − Y sin ω,   v = X sin ω + Y cos ω', `y = v cos i,   z = v sin i,   d = ${squareRoot('x² + y²')}`, 'First and last contact: d = R₁ + R₂'], 'The vector points from star 1 toward star 2. Positive z puts star 2 in front. The code finds the closest projected approach in each half-orbit and solves for first and last contact. The deepest instantaneous dip defines the primary eclipse.', ['binary', 'transit']);
+    add('Light from both stars', ['Lⱼ / L<sub>☉</sub> = (Rⱼ / R<sub>☉</sub>)² (Tⱼ / 5772 K)⁴', 'F = 1 − b L<sub>rear</sub> / [(L₁ + L₂)(1 + ℓ₃)]'], 'The Stefan–Boltzmann law sets each star’s bolometric luminosity. The blocked fraction b applies to the rear star alone. Third light ℓ₃ is additional constant flux divided by unobscured binary flux. The combined out-of-eclipse flux is one.', ['binary', 'constants']);
+    add('Projected disk overlap', ['α = arccos[(d² + R² − r²)/(2dR)]', 'β = arccos[(d² + r² − R²)/(2dr)]', 'A = R²α + r²β − dR sin α', 'Uniform disk: b = A / (πR²)'], 'R is the rear radius and r the foreground radius. These angles apply during partial overlap. Separate disks have A = 0. For full containment A equals the area of the smaller disk. Mandel & Agol give the equivalent normalized area in Eq. 1. Here both disks emit light.', ['overlap']);
+    add('Stellar limb darkening', [`μ = ${squareRoot('1 − (ρ/R)²')}`, 'I(μ) / I(1) = 1 − u(1 − μ) − v(1 − μ)²', 'b ≈ ∑ Iₖ ΔAₖ / ∑ Iₖ ΔSₖ'], `Star 1 uses the ${p.ld1} law and star 2 uses the ${p.ld2} law. Uniform sets u = v = 0. Linear sets v = 0. For a darkened disk, 256 radial rings sample the intensity at their midpoints. ΔAₖ is the occulted area of a ring and ΔSₖ its full area. Dividing by total light preserves each star’s assigned luminosity.`, ['overlap', 'rings']);
+    add('Radial velocity', ['dE/dt = (2π/P) / (1 − e cos E)', 'RVⱼ = −dzⱼ/dt'], 'The velocities come from differentiating the same barycentric positions shown in the orbit views. Positive RV means motion away from the observer. The system’s center-of-mass velocity is zero.', ['binary', 'kepler']);
+    if (p.exposure) add('Finite exposure', ['F̄(t) = (1/Δt) ∫ F(t′) dt′', 'Integration interval: t − Δt/2 to t + Δt/2'], 'Each plotted flux averages over the exposure. The code splits the interval at eclipse contacts and centers, using 32 midpoint samples per segment. The orbit and velocity markers show the exposure midpoint.', ['exposure']);
+    if (p.noise) add('Synthetic photometry', ['Fobs = F̄ + 10⁻⁶ σppm Z,   Z ∼ Normal(0, 1)'], 'Amber points add repeatable Gaussian draws to the model. The noise amplitude is expressed in parts per million of normalized flux.', []);
+    add('Spherical-star limit', ['rₚ = a(1 − e) > R₁ + R₂', 'R<sub>L</sub>/rₚ ≈ 0.49 q<sup>2/3</sup> / [0.6 q<sup>2/3</sup> + ln(1 + q<sup>1/3</sup>)]'], 'At periastron the spheres must remain separate. Eggleton’s volume-equivalent Roche radius uses the mass ratio q of the star to its companion. Using periastron separation for an eccentric orbit is a warning estimate. Both stars are drawn as spheres.', ['roche']);
+  } else {
+    add('Projected circular transit', ['φ = 2πt/P', 'x = (a/R★) sin φ,   y = (a/R★) cos φ cos i', `d = ${squareRoot('x² + y²')}`], 'All distances are in stellar radii. Phase angle φ is zero at mid-transit. A planet in front of the star blocks light only when the disks overlap.', ['transit']);
+    add('Quadratic limb darkening and blocked light', [`μ = ${squareRoot('1 − r²')}`, 'I(μ)/I(1) = 1 − u₁(1 − μ) − u₂(1 − μ)²', 'F ≈ 1 − ∑ Iₖ rₖ Wₖ / ∑ Iₖ rₖ', 'W = arccos[(r² + d² − p²)/(2rd)] / π'], 'The simulator sums equally spaced radial rings. W is the fraction of a ring covered by the planet of radius p = Rₚ/R★. The arccos expression applies to partial rings. Full and uncovered rings use one and zero. The comparison curve sets both coefficients to zero.', ['overlap', 'transit']);
+    add('First to last contact', ['b = (a/R★) cos i', `T₁₄ = (P/π) arcsin[${squareRoot('(1 + p)² − b²')} / ((a/R★) sin i)]`], 'A transit occurs when b < 1 + p. The reported duration runs from the first overlap to the last. The curve shows time in days relative to mid-transit.', ['transit']);
+  }
+  document.getElementById('equations').innerHTML = sections.join('');
 }
 document.addEventListener('DOMContentLoaded', () => updateEquations());

@@ -1,6 +1,6 @@
 @font-face {
   font-family: "QuanFangwei Supplement Web";
-  src: url("./assets/fonts/quanfangwei-supplement/QuanFangweiSupplementScript-Regular.woff2") format("woff2");
+  src: url("./assets/fonts/quanfangwei-supplement/QuanFangweiSupplementScript-Regular.woff2?v=1.048") format("woff2");
   font-style: normal;
   font-weight: 400;
   font-display: swap;
@@ -51,6 +51,8 @@ body {
 
 button,
 select,
+option,
+optgroup,
 input,
 pre {
   font: inherit;
@@ -454,3 +456,13 @@ summary { cursor: pointer; font-weight: 700; font-size: 1.1rem; padding: 8px 0; 
 .advanced-row input { width: 100%; color: white; background: #252b36; border: 1px solid #6b7789; padding: 7px; border-radius: 5px; }
 .toggle { display: block; margin: 18px 0 8px; }
 #advancedError { color: #ffbdad; }
+
+#equations section + section { border-top: 1px solid var(--border); padding-top: .7rem; }
+#equations .equation { font-size: 1rem; line-height: 1.7; background: var(--field); padding: .6rem .9rem; overflow-wrap: anywhere; }
+#equations .equation-sources { font-size: .85rem; }
+
+.math-root { display: inline-flex; align-items: flex-start; vertical-align: baseline; white-space: nowrap; }
+.math-root svg { width: .478515625em; height: .8984375em; flex: none; overflow: visible; }
+.math-root svg text { font: 1024px var(--font-ui); fill: currentColor; }
+.math-root .radicand { border-top: .03515625em solid currentColor; padding: 0 .09em; line-height: 1.06; }
+.sr-math { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }

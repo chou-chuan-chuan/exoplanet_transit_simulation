@@ -67,6 +67,8 @@ const PLOT_COLORS = Object.freeze({
   currentPointOutline: '#ffe8ee'
 });
 
+const plotFontFamily = getComputedStyle(document.documentElement).getPropertyValue('--font-ui').trim();
+
 init();
 
 function init() {
@@ -552,7 +554,7 @@ function prepareCanvas(canvas) {
     canvas.height = height;
   }
   const ctx = canvas.getContext('2d');
-  ctx.font = `${15 * dpr}px "QuanFangwei Supplement Web", "Noto Serif TC", serif`;
+  ctx.font = `${15 * dpr}px ${plotFontFamily}`;
   return ctx;
 }
 
@@ -703,7 +705,7 @@ function drawVerticalGuide(ctx, x, top, bottom) {
 function drawLegend(ctx, x, y, items) {
   const dpr = window.devicePixelRatio || 1;
   ctx.save();
-  ctx.font = `${14 * dpr}px "QuanFangwei Supplement Web", "Noto Serif TC", serif`;
+  ctx.font = `${14 * dpr}px ${plotFontFamily}`;
   ctx.textBaseline = 'middle';
   items.forEach(([label, color], idx) => {
     const yy = y + idx * 18 * dpr;

@@ -1,9 +1,8 @@
 Transit & Binary Star Visual Simulator
 =====================================
 
-Static HTML/JavaScript educational simulator. Serve this folder with any HTTP
-server, for example python3 -m http.server 8765, then open localhost:8765.
-MathJax 3.2.2 loads from jsDelivr for LaTeX rendering (network required).
+Static HTML/JavaScript educational simulator. Open index.html directly in a browser. The
+simulator and typeset equation text work offline. Linked publications open online.
 No backend, telemetry, accounts, or build step.
 
 Planetary Transit retains the original circular transit model and controls.
@@ -41,13 +40,12 @@ Radii that collide at periastron invalidate photometry. Roche-overflow warnings
 use Eggleton's formula, with periastron separation as a heuristic for eccentric
 systems. No Roche geometry, ellipsoidal variations, reflection, Doppler beaming,
 spots, stellar evolution constraints, relativity or light-travel time is modeled.
-Colors identify stars; rendered disks are schematic, while photometry includes
-selected limb darkening. This is not a calibrated observational fitting tool.
+Colors identify stars. Disk shading and photometry use the selected limb law. This is not a calibrated observational fitting tool.
 
 Physics & Equations is visible above the simulator and expands to show the
 active equations, definitions, numerical methods, assumptions and source links:
-NASA binary dynamics and Kepler equation; Mandel & Agol (2002); Kreidberg (2015);
-Householder & Weiss (2023); IAU Resolution B3; Eggleton (1983).
+Hilditch (2001), NASA/JPL, Winn (2010), Mandel & Agol (2002), Kreidberg (2015),
+IAU Resolution B3, Eggleton (1983), and Kipping (2010).
 
 Validation
 ----------
@@ -64,5 +62,5 @@ Quadratic 256-ring versus 4096-ring comparisons: absolute fraction tolerance
 cases. These are tested examples, not a global accuracy guarantee.
 
 The original planetary app.js is unchanged. Browser QA includes mode switching,
-eccentric preset, optional effects, and MathJax rendering with no console errors.
+eccentric presets, optional effects, and the equation panel.
 Deployment is intentionally separate: do not merge or deploy without review.

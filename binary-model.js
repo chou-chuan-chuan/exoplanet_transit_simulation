@@ -135,7 +135,7 @@ const BinaryModel = (() => {
     });
     d.eclipses = d.events.some(x => x.depth > 0);
     d.depth1 = d.events[0].depth; d.depth2 = d.events[1].depth;
-    d.equalDepth = Math.abs(d.depth1 - d.depth2) < 1e-8;
+    d.equalDepth = d.events.every(event => event.depth > 0) && Math.abs(d.depth1 - d.depth2) < 1e-8;
     const primary = d.events[d.depth1 >= d.depth2 ? 0 : 1], secondary = d.events[d.depth1 >= d.depth2 ? 1 : 0];
     d.primaryPhase = primary.phase; d.secondaryPhase = secondary.phase; d.primaryRear = primary.rear;
     d.duration = (primary.end - primary.start) * p.period;
