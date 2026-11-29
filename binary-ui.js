@@ -57,7 +57,7 @@
   const options = [
     ['eccentric', 'Eccentric Keplerian orbit', [['e', 'Eccentricity', 0, 0.8, 0.01, 0.3], ['omega', 'Argument of periapsis (degrees)', -180, 180, 1, 40]]],
     ['inclination', 'Adjust orbital inclination', [['inc', 'Inclination (degrees)', 0, 90, 0.01, 90]]],
-    ['thirdLight', 'Third light', [['third', 'Third light / binary flux', 0, 5, 0.01, 0.2]]],
+    ['thirdLight', 'Third light', [['third', 'Third light as a fraction of binary flux', 0, 5, 0.01, 0.2]]],
     ['noiseOn', 'Photometric noise', [['noise', 'Gaussian noise (ppm)', 0, 50000, 100, 1000]]],
     ['exposureOn', 'Exposure-time integration', [['exposure', 'Exposure (minutes; at most 0.1 period)', 0, 4000, 0.1, 10]]]
   ];
@@ -120,7 +120,7 @@
     const samples = Array.from({length:401},(_,j) => BinaryModel.geometry(p,j/400,derived));
     const limit = Math.max(1,...samples.flatMap(q => [Math.abs(q.rv1),Math.abs(q.rv2)]))*1.12;
     const map=makeMapper(w,h,pad,0,1,-limit,limit);
-    drawPlotFrame(ctx,w,h,pad,0,1,-limit,limit,'Orbital phase · t / P','RV (km/s; receding +)');
+    drawPlotFrame(ctx,w,h,pad,0,1,-limit,limit,'Orbital phase (cycles)','RV (km/s; receding +)');
     for (const j of [1,2]) { drawLine(ctx,samples.map((_,k)=>k/400),samples.map(q=>q['rv'+j]),map,colors[j-1],2,[]);
       ctx.fillStyle=colors[j-1];ctx.beginPath();ctx.arc(map.x(p.phase),map.y(now['rv'+j]),5,0,2*Math.PI);ctx.fill(); }
   }
@@ -204,13 +204,13 @@
       : `${events[now.event]} · Star ${now.front} in front`;
     $('binaryStatus').textContent = status + (d.valid && d.rocheRisk ? ' Warning: possible Roche overflow; spherical approximation is unreliable.' : '');
     $('binaryStatus').classList.toggle('warning', !d.valid || !d.eclipses || d.rocheRisk);
-    $('binaryParams').textContent = [
+    $('binaryParams').innerHTML = [
       `Relative semimajor axis a = ${d.a.toFixed(3)} R☉`,
-      `Barycentric semimajor axes a₁ / a₂ = ${d.a1.toFixed(3)} / ${d.a2.toFixed(3)} R☉`,
-      `Luminosity L₁ / L₂ = ${d.l1.toFixed(3)} / ${d.l2.toFixed(3)} L☉`,
-      `Mean surface brightness ratio S₂/S₁ = ${(d.s2 / d.s1).toFixed(4)}`,
+      `Barycentric axes: a₁ = ${d.a1.toFixed(3)} R☉, a₂ = ${d.a2.toFixed(3)} R☉`,
+      `Luminosities: L₁ = ${d.l1.toFixed(3)} L☉, L₂ = ${d.l2.toFixed(3)} L☉`,
+      `Mean surface brightness ratio ${fraction('S₂', 'S₁')} = ${(d.s2 / d.s1).toFixed(4)}`,
       `Minimum projected separation = ${d.impact.toFixed(3)} R☉`,
-      d.valid ? `Depth (deep / shallow)= ${(100 * Math.max(d.depth1, d.depth2)).toFixed(3)} / ${(100 * Math.min(d.depth1, d.depth2)).toFixed(3)} %` : 'Depth = n/a',
+      d.valid ? `Depths: deep ${(100 * Math.max(d.depth1, d.depth2)).toFixed(3)} %, shallow ${(100 * Math.min(d.depth1, d.depth2)).toFixed(3)} %` : 'Depth = n/a',
       `Primary T14 = ${d.eclipses ? (d.duration * 24).toFixed(3) + ' h' : 'n/a'}`,
       `t = ${(p.phase * p.period).toFixed(4)} d · Phase = ${p.phase.toFixed(4)}`,
       `Instantaneous flux = ${now.flux === null ? 'n/a' : now.flux.toFixed(6)}`
@@ -294,7 +294,7 @@
     const margin = Math.max(0.01, depth * 0.15, p.noise * 5e-6);
     const pad = getPlotPadding(w, h);
     const map = makeMapper(w, h, pad, 0, 1, 1 - depth - margin, 1 + margin);
-    drawPlotFrame(ctx, w, h, pad, 0, 1, 1 - depth - margin, 1 + margin, 'Orbital phase · t / P', 'Normalized flux');
+    drawPlotFrame(ctx, w, h, pad, 0, 1, 1 - depth - margin, 1 + margin, 'Orbital phase (cycles)', 'Normalized flux');
     drawLine(ctx, points.map(v => v.phase), points.map(v => v.flux), map, '#d9eaff', 2.5, []);
     for (const event of derived.events.filter(event => event.depth > 0)) {
       const phase = event.phase;
