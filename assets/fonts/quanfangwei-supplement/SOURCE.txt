@@ -1,8 +1,4 @@
-QuanFangwei Supplement Web
-
-Source used for this project:
-https://chou-chuan-chuan.github.io/pastexam_supabase_google_login/assets/fonts/quanfangwei-supplement/QuanFangweiSupplementScript-Regular.woff2
-
-The font was copied from the public site supplied by the project owner so the
-simulator can use the same webfont locally without a runtime dependency on the
-reference website.
+QuanFangwei Supplement Script 1.048
+https://github.com/chou-chuan-chuan/pastexam_supabase_google_login/blob/1e387f00191884c9f3cef828055a1f803dd71f66/assets/fonts/quanfangwei-supplement/QuanFangweiSupplementScript-Regular.woff2
+SHA-256: fe70b190aa4b7acd6af2cc52904d48553a79e376c3dbabe502aeb1937de17585
+See OFL.txt and MODIFICATIONS.md.
