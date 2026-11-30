@@ -66,6 +66,7 @@ input {
 
 .site-header,
 .site-footer,
+.physics,
 .app-shell {
   width: min(1480px, calc(100% - 40px));
   margin-inline: auto;
@@ -370,6 +371,7 @@ canvas {
 @media (max-width: 760px) {
   .site-header,
   .site-footer,
+  .physics,
   .app-shell {
     width: min(100% - 20px, 1480px);
   }
@@ -447,8 +449,29 @@ button:disabled { cursor: not-allowed; opacity: 0.5; }
   .mode-switch button { width: 100%; }
   #binaryPanel .control-row { grid-template-columns: 76px minmax(0, 1fr) 82px; }
 }
-.physics { width: min(1440px, calc(100% - 40px)); margin: 18px auto; padding: 18px; border: 1px solid #647184; border-radius: 12px; background: #171b22; }
+.physics { margin-top: 18px; }
 summary { cursor: pointer; font-weight: 700; font-size: 1.1rem; padding: 8px 0; }
+.physics > summary {
+  display: flex;
+  align-items: center;
+  gap: .4em;
+  padding: 0;
+  list-style: none;
+  font-size: 1rem;
+  font-weight: 400;
+  letter-spacing: .025em;
+}
+.physics > summary::-webkit-details-marker { display: none; }
+.physics > summary::before {
+  content: "";
+  flex: none;
+  width: 0;
+  height: 0;
+  border-block: .18em solid transparent;
+  border-left: .28em solid currentColor;
+}
+.physics[open] > summary::before { transform: rotate(90deg); }
+.physics[open] > summary { border-bottom: 1px solid var(--border); padding-bottom: 11px; }
 .physics p, .physics li { line-height: 1.7; color: #d1d8e2; }
 .physics a { color: #a8d6ff; }
 .equation { overflow-x: auto; padding: 8px; }
@@ -458,11 +481,41 @@ summary { cursor: pointer; font-weight: 700; font-size: 1.1rem; padding: 8px 0; 
 #advancedError { color: #ffbdad; }
 
 #equations section + section { border-top: 1px solid var(--border); padding-top: .7rem; }
-#equations .equation { font-size: 1rem; line-height: 1.7; background: var(--field); padding: .6rem .9rem; overflow-wrap: anywhere; }
+#equations .equation { font-size: 1rem; line-height: 1.7; background: var(--field); padding: .6rem .9rem; overflow-wrap: normal; }
+#equations .equation > div { width: max-content; white-space: nowrap; }
+#equations .equation > div + div { margin-top: .6em; }
 #equations .equation-sources { font-size: .85rem; }
 
-.math-root { display: inline-flex; align-items: flex-start; vertical-align: baseline; white-space: nowrap; }
-.math-root svg { width: .478515625em; height: .8984375em; flex: none; overflow: visible; }
+.math-frac {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: stretch;
+  vertical-align: middle;
+  text-align: center;
+  white-space: nowrap;
+  line-height: 1.15;
+}
+.math-frac > .numerator { border-bottom: 1px solid currentColor; padding: 0 .14em .12em; }
+.math-frac > .denominator { padding: .12em .14em 0; }
+.math-frac .math-frac { font-size: .9em; }
+.inverse-trig { white-space: nowrap; font-style: normal; }
+.math-brackets {
+  display: inline-flex;
+  align-items: center;
+  vertical-align: middle;
+  gap: .1em;
+  margin-inline-start: .12em;
+}
+.math-brackets::before, .math-brackets::after {
+  content: "";
+  align-self: stretch;
+  width: .22em;
+  border-block: 1px solid currentColor;
+}
+.math-brackets::before { border-inline-start: 1px solid currentColor; }
+.math-brackets::after { border-inline-end: 1px solid currentColor; }
+.math-root { display: inline-block; position: relative; padding-left: .478515625em; white-space: nowrap; }
+.math-root svg { position: absolute; top: 0; left: 0; width: .478515625em; height: 100%; overflow: visible; }
 .math-root svg text { font: 1024px var(--font-ui); fill: currentColor; }
-.math-root .radicand { border-top: .03515625em solid currentColor; padding: 0 .09em; line-height: 1.06; }
+.math-root .radicand { display: block; border-top: .03515625em solid currentColor; padding: .07em .09em 0; line-height: 1.06; }
 .sr-math { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }

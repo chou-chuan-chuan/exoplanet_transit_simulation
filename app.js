@@ -8,9 +8,9 @@ const cases = [
 ];
 
 const controlSpecs = [
-  { key: 'aRs', label: 'a/Rs', min: 3, max: 15, step: 0.001, unit: '', digits: 3 },
+  { key: 'aRs', label: 'Semimajor axis in stellar radii', symbol: fraction('a', 'R★'), min: 3, max: 15, step: 0.001, unit: '', digits: 3 },
   { key: 'P', label: 'P', min: 0.5, max: 5, step: 0.001, unit: ' d', digits: 3 },
-  { key: 'p', label: 'Rp/Rs', min: 0.02, max: 0.3, step: 0.0001, unit: '', digits: 4 },
+  { key: 'p', label: 'Planet to star radius ratio', symbol: fraction('Rₚ', 'R★'), min: 0.02, max: 0.3, step: 0.0001, unit: '', digits: 4 },
   { key: 'inc', label: 'Inclination', min: 75, max: 90, step: 0.01, unit: '°', digits: 2 },
   { key: 'u1', label: 'u1', min: 0, max: 1, step: 0.0001, unit: '', digits: 4 },
   { key: 'u2', label: 'u2', min: 0, max: 1, step: 0.0001, unit: '', digits: 4 },
@@ -84,7 +84,8 @@ function init() {
     row.className = 'control-row';
 
     const name = document.createElement('span');
-    name.textContent = spec.label;
+    if (spec.symbol) name.innerHTML = spec.symbol;
+    else name.textContent = spec.label;
 
     const input = document.createElement('input');
     input.type = 'range';
@@ -224,9 +225,9 @@ function updateApp() {
     : 'Status: no transit for this inclination';
   statusEl.classList.toggle('warning', !transitPossible);
 
-  paramBox.textContent = [
-    `a/Rs = ${state.aRs.toFixed(3)}    P = ${state.P.toFixed(3)} d`,
-    `Rp/Rs = ${state.p.toFixed(4)}    i = ${state.inc.toFixed(2)} deg`,
+  paramBox.innerHTML = [
+    `${fraction('a', 'R★')} = ${state.aRs.toFixed(3)}    P = ${state.P.toFixed(3)} d`,
+    `${fraction('Rₚ', 'R★')} = ${state.p.toFixed(4)}    i = ${state.inc.toFixed(2)} deg`,
     `u1 = ${state.u1.toFixed(4)}       u2 = ${state.u2.toFixed(4)}   (u1 + u2 ≤ 1)`,
     `Impact b = ${b.toFixed(3)}   depth = ${depth.toFixed(3)} % (${Math.round(depth * 10000)} ppm)`,
     `T14 = ${duration === null ? 'n/a' : `${(duration * 24).toFixed(3)} h`}`,
@@ -423,7 +424,7 @@ function drawStar(canvas, xPlanet, yPlanet, p, u1, u2, tNow, FNow, planetInFront
     drawPlanet(ctx, toX(xPlanet), toY(yPlanet), p * scaleX, p * scaleY, true);
   }
 
-  drawAxisLabels(ctx, width, height, 'x / Rs', 'y / Rs');
+  drawAxisLabels(ctx, width, height, 'x (stellar radii)', 'y (stellar radii)');
   drawTitle(
     ctx,
     `t = ${tNow.toFixed(4)} d, flux = ${FNow.toFixed(5)} · ${planetInFront ? 'front' : 'behind'}`
@@ -540,7 +541,7 @@ function drawBrightness(canvas, u1, u2) {
   const yMin = Math.max(0, Math.min(...I) - 0.05);
   const yMax = 1.05;
   const map = makeMapper(width, height, pad, 0, 1, yMin, yMax);
-  drawPlotFrame(ctx, width, height, pad, 0, 1, yMin, yMax, 'r / Rs', 'Relative intensity');
+  drawPlotFrame(ctx, width, height, pad, 0, 1, yMin, yMax, 'r (stellar radii)', 'Relative intensity');
   drawLine(ctx, r, I, map, PLOT_COLORS.limbDarkened, 2.5, []);
 }
 

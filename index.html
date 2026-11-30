@@ -8,7 +8,7 @@
   <link rel="icon" type="image/png" sizes="512x512" href="assets/branding/favicon.png">
   <link rel="apple-touch-icon" href="assets/branding/favicon.png">
   <link rel="preload" href="assets/fonts/quanfangwei-supplement/QuanFangweiSupplementScript-Regular.woff2?v=1.048" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="style.css?v=1.048">
+  <link rel="stylesheet" href="style.css?v=stacked-math">
 </head>
 <body>
   <header class="site-header">
@@ -21,9 +21,9 @@
 
   <nav class="mode-switch" aria-label="Simulation mode">
     <button id="transitMode" class="primary-button" type="button" aria-pressed="true">Planetary Transit</button>
-    <button id="binaryMode" class="secondary-button" type="button" aria-pressed="false">Binary Star Orbit</button>
-  <button id="eclipseMode" class="secondary-button" type="button" aria-pressed="false">Eclipsing Binary</button></nav>
-  <details id="physics" class="physics"><summary>Physics &amp; Equations</summary><div id="equations"></div></details>
+    <button id="binaryMode" class="secondary-button" type="button" aria-pressed="false">Binary Stars</button>
+  </nav>
+  <details id="physics" class="physics plot-card"><summary>Physics &amp; Equations</summary><div id="equations"></div></details>
   <main id="transitPanel" class="app-shell">
     <aside class="control-panel" aria-label="Simulation controls">
       <section class="panel-section preset-section">
@@ -87,7 +87,7 @@
   <section id="binaryPanel" class="app-shell" aria-label="Binary simulation" hidden>
     <aside class="control-panel" aria-label="Binary controls">
       <section class="panel-section"><label for="binaryPreset">Illustrative preset</label>
-        <select id="binaryPreset"><option value="standard">Unequal brightness</option><option value="equal">Equal-mass twins</option><option value="grazing">Grazing eclipse</option><option value="eccentric">Eccentric binary</option><option value="darkened">Eccentric orbit with limb darkening</option><option value="none">Non-eclipsing binary</option></select>
+        <select id="binaryPreset"><option value="standard">Eclipsing binary (unequal brightness)</option><option value="equal">Equal-mass twins</option><option value="grazing">Grazing eclipse</option><option value="eccentric">Eccentric binary</option><option value="darkened">Eccentric orbit with limb darkening</option><option value="none">Non-eclipsing binary</option></select>
       </section>
       <section class="panel-section"><h2>Physical parameters</h2><div id="binaryControls" class="controls"></div></section>
       <details class="panel-section"><summary>Advanced Physics</summary><p>Start with circular orbits and uniform disks. Enable an eccentric orbit or choose a brightness profile for either star. The coefficients are illustrative.</p><div id="advancedControls"></div><p id="advancedError" role="alert"></p><p>Future / not implemented: ellipsoidal variations, reflection, Doppler beaming, spots, relativistic effects and interacting binaries.</p></details>
@@ -108,9 +108,9 @@
     Circular-orbit transit model · midpoint annulus integration · quadratic limb darkening
   </footer>
 
-  <script src="physics.js"></script>
-  <script src="app.js"></script>
+  <script src="physics.js?v=stacked-math"></script>
+  <script src="app.js?v=stacked-math"></script>
   <script src="binary-model.js"></script>
-  <script src="binary-ui.js"></script>
+  <script src="binary-ui.js?v=unified-binary"></script>
 </body>
 </html>
