@@ -6,9 +6,9 @@ simulator and typeset equation text work offline. Linked publications open onlin
 No backend, telemetry, accounts, or build step.
 
 Planetary Transit retains the original circular transit model and controls.
-Binary Star Orbit opens the shared two-body engine at 60 degrees; Eclipsing
-Binary opens it edge-on. Either view permits all binary presets and options.
-Changing mode does not imply a different force law. All interface text is English.
+Binary Stars opens an edge-on eclipsing system. Use Illustrative preset to switch
+between eclipsing and non-eclipsing examples, or adjust the inclination under
+Advanced Physics. Switching back to Planetary Transit preserves the binary setup.
 
 Binary model
 ------------
@@ -20,7 +20,7 @@ to the relative vector from star 1 to star 2. Eclipse centers and contacts are
 computed from projected separation, rather than fixed quarter-period phases.
 Primary is the deeper instantaneous eclipse; equal-depth events are labeled.
 
-Advanced Physics (binary modes)
+Advanced Physics (Binary Stars)
 -------------------------------
 Independent controls: eccentricity/omega, inclination, third light, Gaussian
 photometric noise, exposure integration, and uniform/linear/quadratic limb

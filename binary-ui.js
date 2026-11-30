@@ -114,6 +114,8 @@
   }
   // Inclination belongs to the progressive advanced panel.
   fields.get('inc').input.closest('label').hidden = true;
+  syncAdvanced();
+
   function drawRV(now) {
     const canvas = $('binaryRV'), ctx = prepareCanvas(canvas), w=canvas.width,h=canvas.height;
     ctx.clearRect(0,0,w,h); const pad=getPlotPadding(w,h);
@@ -142,13 +144,14 @@
     recalculate();
     render();
   }
-  function setMode(binary, mode = "eclipseMode") {
+  function setMode(binary) {
+    if (active === binary) return;
     stopAnimation();
     stop();
     active = binary;
     $('transitPanel').hidden = binary;
     $('binaryPanel').hidden = !binary;
-    for (const [id, selected] of [['transitMode', !binary], ['binaryMode', binary && mode === 'binaryMode'], ['eclipseMode', binary && mode === 'eclipseMode']]) {
+    for (const [id, selected] of [['transitMode', !binary], ['binaryMode', binary]]) {
       $(id).setAttribute('aria-pressed', String(selected));
       $(id).className = selected ? 'primary-button' : 'secondary-button';
     }
@@ -162,8 +165,7 @@
     updateEquations(binary, p);
   }
   $('transitMode').addEventListener('click', () => setMode(false));
-  $('binaryMode').addEventListener('click', () => { p.inc = 60; recalculate(); syncAdvanced(); setMode(true, "binaryMode"); });
-  $('eclipseMode').addEventListener('click', () => { p.inc = 90; recalculate(); syncAdvanced(); setMode(true); });
+  $('binaryMode').addEventListener('click', () => setMode(true));
   $('binaryPreset').addEventListener('change', reset);
   $('binaryReset').addEventListener('click', reset);
   $('primaryJump').addEventListener('click', () => { stop(); p.phase = derived.primaryPhase; render(); });
