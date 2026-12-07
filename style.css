@@ -519,3 +519,33 @@ summary { cursor: pointer; font-weight: 700; font-size: 1.1rem; padding: 8px 0; 
 .math-root svg text { font: 1024px var(--font-ui); fill: currentColor; }
 .math-root .radicand { display: block; border-top: .03515625em solid currentColor; padding: .07em .09em 0; line-height: 1.06; }
 .sr-math { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+
+.pulse-shell { width: min(1480px, calc(100% - 40px)); margin: 20px auto; }
+.pulse-controls, .pulse-actions, .pulse-slider, .pulse-legend { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; }
+.pulse-controls { justify-content: space-between; gap: 1rem; }
+.pulse-slider { flex: 1 1 16rem; max-width: 28rem; }
+.pulse-slider input { flex: 1; min-width: 70px; }
+.pulse-slider output { min-width: 3.5em; text-align: right; }
+.pulse-plots { margin-top: 16px; display: grid; grid-template-columns: minmax(260px, 1fr) minmax(0, 2.1fr); gap: 16px; }
+.pulse-plots .card-heading label, .pulse-legend, .pulse-mags { font-size: .85rem; }
+.pulse-star-info { display: grid; justify-items: center; }
+#pulseStar { width: min(100%, 235px); display: block; }
+.pulse-stats { display: flex; justify-content: space-around; gap: 1rem; margin: .5rem 0; width: 100%; }
+.pulse-stats dt, .pulse-caption { color: #bbc1c7; }
+.pulse-stats dt { font-size: .8rem; }
+.pulse-stats dd { margin: 0; font-size: 1.1rem; }
+.pulse-legend { column-gap: 1.2rem; }
+.g-band { color: #7ce4d2; }
+.r-band { color: #ffa1ac; }
+#pulsePlot { display: block; width: 100%; height: clamp(235px, 28vw, 365px); margin-top: .4rem; background: var(--field); }
+#pulsePlot text { fill: var(--text); font: 15px var(--font-ui); }
+.pulse-mags { margin: .5rem 0 0; }
+.pulse-caption { margin: .8rem 0; }
+@media (max-width: 760px) {
+  .pulse-shell { width: calc(100% - 20px); }
+  .pulse-plots { grid-template-columns: minmax(0, 1fr); }
+  .pulse-star-info { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; }
+  #pulseStar { max-width: 150px; }
+  .pulse-stats { flex-direction: column; gap: .5rem; }
+  .pulse-actions { gap: .3rem; }
+}

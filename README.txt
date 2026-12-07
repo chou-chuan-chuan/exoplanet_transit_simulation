@@ -64,3 +64,26 @@ cases. These are tested examples, not a global accuracy guarantee.
 The original planetary app.js is unchanged. Browser QA includes mode switching,
 eccentric presets, optional effects, and the equation panel.
 Deployment is intentionally separate: do not merge or deploy without review.
+
+CY Aquarii · Radial Pulsation
+-----------------------------
+Open index.html and select the CY Aquarii tab, or open index.html#cy-aquarii.
+Play or scrub phase, compare g′ light maximum with maximum radius, and toggle
+the Lulin points. Playback compresses one 87.90-minute cycle into 14 seconds.
+Both curves use one inverted magnitude scale. Each band has its own magnitude
+zero point, so the graph compares variations rather than the star’s mean colour.
+
+The browser linearly interpolates 2,000 equally spaced phases from the verified
+model_cycle.csv and wraps the final interval to phase zero. A single phase
+drives the disk, temperature, radius, curve markers and magnitude readouts.
+Physics & Equations links the temperature and radial-velocity sources.
+
+To regenerate assets/cy-aquarii/cycle.js from the scientific inputs:
+  python tools/prepare-cy-aquarii.py STELLAR_DIRECTORY MEASUREMENT_DIRECTORY
+Supply the directory containing model_cycle.csv and the directory containing
+Measurements_CYAqr_gp.xls and Measurements_CYAqr_rp.xls. Only numpy and
+astropy are required. The preparation reads the source tables without editing
+them. It uses the LOT peak cut, BJD_TDB folding and inverse-variance-weighted
+four-harmonic centring from animate_cycle.py. Stored model and observation
+values are rounded to seven decimal places. The fitted amplitudes use the
+original precision and errors. Run node --test tests/*.cjs to check the data.

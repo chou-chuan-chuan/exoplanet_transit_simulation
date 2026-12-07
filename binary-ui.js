@@ -130,7 +130,7 @@
     if (p.exposure > p.period * 144) { p.exposure = p.period * 144; $('advancedError').textContent = 'Exposure limited to 10% of the new period.'; }
     derived = BinaryModel.derive(p);
     points = derived.valid ? BinaryModel.curve(p, derived) : [];
-    updateEquations(true, p);
+    updateEquations('binary', p);
   }
   function stop() {
     if (raf !== null) cancelAnimationFrame(raf);
@@ -144,28 +144,40 @@
     recalculate();
     render();
   }
-  function setMode(binary) {
-    if (active === binary) return;
+  let currentMode = 'transit';
+  function setMode(mode) {
+    if (currentMode === mode) return;
+    currentMode = mode;
     stopAnimation();
     stop();
-    active = binary;
-    $('transitPanel').hidden = binary;
-    $('binaryPanel').hidden = !binary;
-    for (const [id, selected] of [['transitMode', !binary], ['binaryMode', binary]]) {
-      $(id).setAttribute('aria-pressed', String(selected));
-      $(id).className = selected ? 'primary-button' : 'secondary-button';
+    active = mode === 'binary';
+    for (const name of ['transit', 'binary', 'pulse']) {
+      const selected = name === mode;
+      $(name + 'Panel').hidden = !selected;
+      const button = $(name + 'Mode');
+      button.setAttribute('aria-pressed', String(selected));
+      button.className = selected ? 'primary-button' : 'secondary-button';
     }
-    document.querySelector('.subtitle').textContent = binary
-      ? 'Explore barycentric orbits, eclipses and radial velocities.'
-      : 'Adjust the orbital and limb-darkening parameters to explore the transit geometry and normalized light curve.';
-    document.querySelector('.site-footer').textContent = binary
-      ? 'Keplerian binary orbit · spherical stars · bolometric flux'
-      : 'Circular-orbit transit model · midpoint annulus integration · quadratic limb darkening';
-    if (binary) render(); else updateApp();
-    updateEquations(binary, p);
+    const descriptions = {
+      transit: ['Transit & Binary Star Visual Simulator', 'Adjust the orbital and limb-darkening parameters to explore the transit geometry and normalized light curve.', 'Circular-orbit transit model · midpoint annulus integration · quadratic limb darkening'],
+      binary: ['Transit & Binary Star Visual Simulator', 'Explore barycentric orbits, eclipses and radial velocities.', 'Keplerian binary orbit · spherical stars · bolometric flux'],
+      pulse: ['CY Aquarii · Radial Pulsation', 'Follow one 87.90-minute pulsation of CY Aquarii and compare its changing light with measurements from Lulin Observatory.', 'CY Aquarii · radial pulsation · Lulin Observatory photometry']
+    };
+    const [title, subtitle, footer] = descriptions[mode];
+    document.querySelector('h1').textContent = title;
+    document.querySelector('.subtitle').textContent = subtitle;
+    document.querySelector('.site-footer').textContent = footer;
+    cyAquarii.setActive(mode === 'pulse');
+    if (active) render();
+    if (mode === 'transit') updateApp();
+    updateEquations(mode, p);
   }
-  $('transitMode').addEventListener('click', () => setMode(false));
-  $('binaryMode').addEventListener('click', () => setMode(true));
+  for (const name of ['transit', 'binary', 'pulse']) {
+    $(name + 'Mode').addEventListener('click', () => setMode(name));
+  }
+  document.addEventListener('DOMContentLoaded', () => {
+    if (location.hash === '#cy-aquarii') setMode('pulse');
+  });
   $('binaryPreset').addEventListener('change', reset);
   $('binaryReset').addEventListener('click', reset);
   $('primaryJump').addEventListener('click', () => { stop(); p.phase = derived.primaryPhase; render(); });
