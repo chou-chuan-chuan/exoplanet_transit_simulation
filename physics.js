@@ -2,6 +2,9 @@
 
 // Browser-native text and HTML keep equations readable from a local file.
 const physicsSources = {
+  cyTiming: ['Lian, Niu &amp; Xue (2025) · Tables 1 and 3, Eqs. 6–7', 'https://doi.org/10.3847/1538-4357/adc376'],
+  cyAtmosphere: ['Castelli &amp; Kurucz · ATLAS9 model atmospheres', 'https://arxiv.org/abs/astro-ph/0405087'],
+  cyExtinction: ['Cardelli, Clayton &amp; Mathis (1989) · wavelength-dependent extinction', 'https://doi.org/10.1086/167900'],
   cyTemp: ['McNamara et al. (1996) · photometric temperature and gravity, Table 5 and Fig. 3', 'https://doi.org/10.1086/133841'],
   cyRV: ['Fernley et al. (1987) · radial velocities, Table 3', 'https://doi.org/10.1093/mnras/225.2.451'],
   dynamics: ['NASA · binary orbits and the barycenter', 'https://imagine.gsfc.nasa.gov/features/yba/CygX1_mass/binary/equation_derive.html'],
@@ -42,14 +45,29 @@ function updateEquations(mode = 'transit', p = {}) {
   const phaseAngle = fraction('2πt', 'P');
   const intensityRatio = fraction('I(μ)', 'I(1)');
   if (mode === 'pulse') {
-    add('Folding the Lulin exposures', ['φ = frac[(BJD<sub>TDB</sub> − T₀) f]', 'T₀ = 2461330.06112,   f = 16.383116 d⁻¹'],
-      'The zero point is the adopted maximum-light ephemeris. The AstroImageJ time stamps were converted from JD UTC at Lulin to barycentric dynamical time. One phase unit spans 87.90 minutes.', []);
-    add('Temperature, area and light', ['F<sub>b</sub>(φ) ∝ R(φ)² ∫ F<sub>λ</sub>(T, log g) S<sub>b</sub>(λ) λ dλ', 'm<sub>b</sub> = −2.5 log₁₀ F<sub>b</sub> + C<sub>b</sub>'],
-      'McNamara’s colours and atmosphere grid constrain temperature and gravity. The photon-weighted integral uses atmosphere spectra, extinction, filter transmission and detector efficiency for each band. Each model curve is centred on its cycle mean. Cooling after peak light reduces the surface flux even as the emitting area grows.', ['cyTemp']);
-    add('Radius from stellar motion', [`${fraction('dR', 'dt')} = −p (v<sub>rad</sub> − γ)`, 'p = 1.33,   ⟨R⟩ = 1.60 R☉'],
-      'A three-harmonic fit to Fernley’s velocities is integrated over phase. Positive velocity relative to the systemic velocity γ corresponds to contraction on the visible hemisphere. The main star’s radial pulsation produces the 88-minute light variation. Proposed long-period companions concern slow changes in pulse arrival times.', ['cyRV']);
-    add('Comparing peak-to-peak amplitudes', ['A = m<sub>faint</sub> − m<sub>bright</sub>', 'ΔA = A<sub>g′</sub> − A<sub>r′</sub>'],
-      'The full-cycle model gives 0.763 mag in g′ and 0.566 mag in r′, a difference of 0.197 mag. Lulin exposures with target peak below 55,000 ADU are centred on the constant term of each uncertainty-weighted four-harmonic fit. The fitted amplitude difference is 0.220 mag for Lulin and 0.202 mag for the model sampled at the same exposure phases and fitted with the same weights.', []);
+    add('Where does phase zero come from?', [
+      'T<sub>lin</sub> = BJD₀ + P₀ E',
+      `T<sub>max</sub> = T<sub>lin</sub> + ${fraction('β E²', '2')} + τ<sub>A</sub> + τ<sub>B</sub>`,
+      'T<sub>lin</sub> = 2461330.028267025',
+      'T<sub>max</sub> = T<sub>lin</sub> + 0.036106202 + 0.004492028 − 0.007745567',
+      'T<sub>max</sub> ≈ 2461330.06111969 BJD'
+    ], 'Phase zero marks the predicted maximum nearest the midpoint of the Lulin observations on 16 October 2026. Lian et al. fitted pulse arrival times spanning 1934–2023. Their Table 3 gives the reference epoch BJD₀ = 2426159.50485, the period P₀ = 0.06103831875 d and the period-change coefficient β = 2.175 × 10⁻¹³ d per cycle. Both Lulin bands select cycle E = 576204. The calculation evaluates the two proposed orbital light-travel delays τ at the linear date, using it and both periastron dates on the same absolute BJD scale. All three corrections above are in days. Rounding the prediction to five decimal places gives the folding epoch 2461330.06112. The extra digits show how to reproduce the extrapolation to 2026.', ['cyTiming']);
+    add('Folding one night of observations', [
+      'φ = frac[(BJD<sub>TDB</sub> − T₀) f]',
+      'T₀ = 2461330.06112,   f = 16.383116 d⁻¹'
+    ], 'The exposure midpoint times from AstroImageJ are converted from UTC at Lulin to BJD on the TDB scale. After selecting the predicted maximum, we fold this short run at the dominant frequency measured by TESS in Table 1. The fractional part gives the position within one 87.90-minute cycle. The 88-minute brightness cycle comes from the star’s radial pulsation. The proposed long-period companions enter the timing prediction through changes in light-travel time. Each filter’s observed peak can fall slightly before or after phase zero.', ['cyTiming']);
+    add('Temperature and radius through the cycle', [
+      `${fraction('dR', 'dt')} = −p (v<sub>rad</sub> − γ)`,
+      'p = 1.33,   ⟨R⟩ = 1.60 R☉'
+    ], 'We infer temperature and surface gravity from McNamara’s dereddened colours in Table 5 using the atmosphere grid in Fig. 3, then interpolate periodically. We fit three harmonics to Fernley’s Table 3 velocities, subtract the systemic velocity γ and integrate to recover the radius change. The reconstruction assumes a spherical photosphere, a constant projection factor p and the stated mean radius. It combines measurements from different epochs using their published pulsation phases. Disk colour illustrates temperature.', ['cyTemp', 'cyRV']);
+    add('How the two filters see the pulsation', [
+      'F<sub>b</sub>(φ) ∝ R(φ)² ∫ F<sub>λ</sub>(T, log g) S<sub>b</sub>(λ) λ dλ',
+      'm<sub>b</sub> = −2.5 log₁₀ F<sub>b</sub> + C<sub>b</sub>'
+    ], 'The model multiplies the emitting area by a photon-weighted integral of ATLAS9 surface spectra at fixed metallicity [M/H] = −1.5. The response S includes filter transmission, detector efficiency and interstellar extinction (A<sub>V</sub> = 0.246 mag, R<sub>V</sub> = 3.1). Each band is centred on its own cycle mean. The reconstructed g′ light peaks at phase 0.0045. By maximum radius at 0.3845 the surface has cooled enough to dim both bands despite the larger emitting area.', ['cyAtmosphere', 'cyExtinction']);
+    add('Testing the curves with Lulin photometry', [
+      'A = m<sub>faint</sub> − m<sub>bright</sub>',
+      'ΔA = A<sub>g′</sub> − A<sub>r′</sub>'
+    ], 'Lines show the independent model prediction. Points show Lulin differential photometry with target peak counts below 55,000 ADU (272 g′ and 270 r′). Each observed band is centred on the constant term of its uncertainty-weighted four-harmonic fit. The full-cycle model amplitudes are 0.763 and 0.566 mag (ΔA = 0.197 mag). Fitting the model at the actual exposure phases with the same weights gives ΔA = 0.202 mag, compared with 0.220 mag measured at Lulin.', []);
   } else if (mode === 'binary') {
     add('Mass, period and the barycenter', [`a³ = ${fraction('G(M₁ + M₂)P²', '4π²')}`, `a₁ = ${fraction('a M₂', 'M₁ + M₂')}`, `a₂ = ${fraction('a M₁', 'M₁ + M₂')}`], 'The period P and total mass set the relative semimajor axis a. The stars lie on opposite sides of the barycenter, with the more massive star following the smaller orbit.', ['dynamics', 'binary']);
     add(p.e ? 'Eccentric orbit' : 'Circular orbit', [`M = ${phaseAngle} = E − e sin E`, `X = a(cos E − e),   Y = a${squareRoot('1 − e²')} sin E`], 'M is mean anomaly and E is eccentric anomaly. Time is measured from periastron for an eccentric orbit. For the default circular orbit, E = M and phase zero lies along +x.', ['kepler']);
