@@ -8,7 +8,7 @@
   <link rel="icon" type="image/png" sizes="512x512" href="assets/branding/favicon.png">
   <link rel="apple-touch-icon" href="assets/branding/favicon.png">
   <link rel="preload" href="assets/fonts/quanfangwei-supplement/QuanFangweiSupplementScript-Regular.woff2?v=1.048" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="style.css?v=stacked-math">
+  <link rel="stylesheet" href="style.css?v=cy-aquarii">
 </head>
 <body>
   <header class="site-header">
@@ -22,6 +22,7 @@
   <nav class="mode-switch" aria-label="Simulation mode">
     <button id="transitMode" class="primary-button" type="button" aria-pressed="true">Planetary Transit</button>
     <button id="binaryMode" class="secondary-button" type="button" aria-pressed="false">Binary Stars</button>
+    <button id="pulseMode" class="secondary-button" type="button" aria-pressed="false">CY Aquarii · Radial Pulsation</button>
   </nav>
   <details id="physics" class="physics plot-card"><summary>Physics &amp; Equations</summary><div id="equations"></div></details>
   <main id="transitPanel" class="app-shell">
@@ -104,13 +105,58 @@
     </section>
   </section>
 
+  <section id="pulsePanel" class="pulse-shell" aria-label="CY Aquarii radial pulsation" hidden>
+    <div class="plot-card pulse-controls">
+      <div class="pulse-actions">
+        <button id="pulsePlay" type="button" class="primary-button">Play animation</button>
+        <button id="pulseBright" type="button" class="secondary-button">g′ light maximum</button>
+        <button id="pulseLarge" type="button" class="secondary-button">Maximum radius</button>
+      </div>
+      <label class="pulse-slider" for="pulsePhase">Pulsation phase
+        <input id="pulsePhase" type="range" min="0" max="1" step="0.0001" value="0">
+        <output id="pulseValue" for="pulsePhase">0.0000</output>
+      </label>
+    </div>
+    <div class="pulse-plots">
+      <article class="plot-card">
+        <div class="card-heading"><h2>Pulsating photosphere</h2><span>87.90 min per cycle</span></div>
+        <div class="pulse-star-info">
+          <svg id="pulseStar" viewBox="0 0 200 200" role="img" aria-label="Stellar disk and mean radius">
+            <defs><radialGradient id="surfaceLight" cx=".38" cy=".34" r=".72"><stop stop-color="#fff" stop-opacity=".18"/><stop offset=".78" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#121416" stop-opacity=".22"/></radialGradient></defs>
+            <g transform="translate(100 100)"><g id="pulseDisk"><circle r="1"/><circle r="1" fill="url(#surfaceLight)"/></g>
+              <circle id="meanRing" fill="none" stroke="#394754" stroke-width="1.4" stroke-dasharray="3 3"/>
+              <circle id="meanRingLight" fill="none" stroke="#f0eee7" stroke-width="1.4" stroke-dasharray="3 3" stroke-dashoffset="3"/>
+            </g>
+          </svg>
+          <dl class="pulse-stats">
+            <div><dt>Effective temperature</dt><dd id="pulseTemp"></dd></div>
+            <div><dt>Photospheric radius</dt><dd id="pulseRadius"></dd></div>
+          </dl>
+        </div>
+        <p class="reset-note">The dashed ring marks the mean radius of 1.60 R☉. Disk size is to scale. Colour illustrates temperature.</p>
+      </article>
+      <article class="plot-card">
+        <div class="card-heading"><h2>Two-band light curve</h2><label><input id="pulseObserved" type="checkbox" checked> Show Lulin observations</label></div>
+        <div class="pulse-legend" aria-label="Chart legend">
+          <span class="g-band">━ &nbsp;Model g′</span><span class="r-band">━ &nbsp;Model r′</span>
+          <span class="g-band lot-key">● &nbsp;LOT g′ (272)</span><span class="r-band lot-key">● &nbsp;LOT r′ (270)</span>
+        </div>
+        <svg id="pulsePlot" role="img" aria-label="Relative magnitude against pulsation phase for both bands, with brighter values at the top"></svg>
+        <p class="pulse-mags">At the cursor &nbsp; <span class="g-band" id="pulseG"></span> &nbsp; <span class="r-band" id="pulseR"></span></p>
+      </article>
+    </div>
+    <p class="pulse-caption">Compare <strong>g′ light maximum</strong> with <strong>Maximum radius</strong>. The star keeps expanding after peak light. By phase 0.38, cooling has already dimmed both bands.</p>
+  </section>
+
   <footer class="site-footer">
     Circular-orbit transit model · midpoint annulus integration · quadratic limb darkening
   </footer>
 
-  <script src="physics.js?v=stacked-math"></script>
+  <script src="physics.js?v=cy-aquarii"></script>
   <script src="app.js?v=stacked-math"></script>
   <script src="binary-model.js"></script>
-  <script src="binary-ui.js?v=unified-binary"></script>
+  <script src="assets/cy-aquarii/cycle.js"></script>
+  <script src="pulsation.js"></script>
+  <script src="binary-ui.js?v=cy-aquarii"></script>
 </body>
 </html>

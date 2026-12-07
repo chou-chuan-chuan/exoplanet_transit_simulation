@@ -2,6 +2,8 @@
 
 // Browser-native text and HTML keep equations readable from a local file.
 const physicsSources = {
+  cyTemp: ['McNamara et al. (1996) · photometric temperature and gravity, Table 5 and Fig. 3', 'https://doi.org/10.1086/133841'],
+  cyRV: ['Fernley et al. (1987) · radial velocities, Table 3', 'https://doi.org/10.1093/mnras/225.2.451'],
   dynamics: ['NASA · binary orbits and the barycenter', 'https://imagine.gsfc.nasa.gov/features/yba/CygX1_mass/binary/equation_derive.html'],
   kepler: ['NASA/JPL · Kepler’s equation and orbital coordinates', 'https://ssd.jpl.nasa.gov/planets/approx_pos.html'],
   binary: ['Hilditch (2001) · An Introduction to Close Binary Stars', 'https://www.cambridge.org/core/books/an-introduction-to-close-binary-stars/29390D667C7BF531876FC96D5BCD1E17'],
@@ -28,7 +30,7 @@ function inverseTrig(name, argument) {
   return `<span class="inverse-trig"><span aria-hidden="true">${name}<sup>−1</sup></span><span class="sr-math">inverse ${name} of </span></span><span class="math-brackets"><span class="sr-math">[</span>${argument}<span class="sr-math">]</span></span>`;
 }
 
-function updateEquations(binary = false, p = {}) {
+function updateEquations(mode = 'transit', p = {}) {
   const sections = [];
   function add(title, lines, explanation, sources) {
     const links = sources.map(key => {
@@ -39,7 +41,16 @@ function updateEquations(binary = false, p = {}) {
   }
   const phaseAngle = fraction('2πt', 'P');
   const intensityRatio = fraction('I(μ)', 'I(1)');
-  if (binary) {
+  if (mode === 'pulse') {
+    add('Folding the Lulin exposures', ['φ = frac[(BJD<sub>TDB</sub> − T₀) f]', 'T₀ = 2461330.06112,   f = 16.383116 d⁻¹'],
+      'The zero point is the adopted maximum-light ephemeris. The AstroImageJ time stamps were converted from JD UTC at Lulin to barycentric dynamical time. One phase unit spans 87.90 minutes.', []);
+    add('Temperature, area and light', ['F<sub>b</sub>(φ) ∝ R(φ)² ∫ F<sub>λ</sub>(T, log g) S<sub>b</sub>(λ) λ dλ', 'm<sub>b</sub> = −2.5 log₁₀ F<sub>b</sub> + C<sub>b</sub>'],
+      'McNamara’s colours and atmosphere grid constrain temperature and gravity. The photon-weighted integral uses atmosphere spectra, extinction, filter transmission and detector efficiency for each band. Each model curve is centred on its cycle mean. Cooling after peak light reduces the surface flux even as the emitting area grows.', ['cyTemp']);
+    add('Radius from stellar motion', [`${fraction('dR', 'dt')} = −p (v<sub>rad</sub> − γ)`, 'p = 1.33,   ⟨R⟩ = 1.60 R☉'],
+      'A three-harmonic fit to Fernley’s velocities is integrated over phase. Positive velocity relative to the systemic velocity γ corresponds to contraction on the visible hemisphere. The main star’s radial pulsation produces the 88-minute light variation. Proposed long-period companions concern slow changes in pulse arrival times.', ['cyRV']);
+    add('Comparing peak-to-peak amplitudes', ['A = m<sub>faint</sub> − m<sub>bright</sub>', 'ΔA = A<sub>g′</sub> − A<sub>r′</sub>'],
+      'The full-cycle model gives 0.763 mag in g′ and 0.566 mag in r′, a difference of 0.197 mag. Lulin exposures with target peak below 55,000 ADU are centred on the constant term of each uncertainty-weighted four-harmonic fit. The fitted amplitude difference is 0.220 mag for Lulin and 0.202 mag for the model sampled at the same exposure phases and fitted with the same weights.', []);
+  } else if (mode === 'binary') {
     add('Mass, period and the barycenter', [`a³ = ${fraction('G(M₁ + M₂)P²', '4π²')}`, `a₁ = ${fraction('a M₂', 'M₁ + M₂')}`, `a₂ = ${fraction('a M₁', 'M₁ + M₂')}`], 'The period P and total mass set the relative semimajor axis a. The stars lie on opposite sides of the barycenter, with the more massive star following the smaller orbit.', ['dynamics', 'binary']);
     add(p.e ? 'Eccentric orbit' : 'Circular orbit', [`M = ${phaseAngle} = E − e sin E`, `X = a(cos E − e),   Y = a${squareRoot('1 − e²')} sin E`], 'M is mean anomaly and E is eccentric anomaly. Time is measured from periastron for an eccentric orbit. For the default circular orbit, E = M and phase zero lies along +x.', ['kepler']);
     add('Sky position and eclipse contacts', ['x = X cos ω − Y sin ω,   v = X sin ω + Y cos ω', `y = v cos i,   z = v sin i,   d = ${squareRoot('x² + y²')}`, 'First and last contact: d = R₁ + R₂'], 'The vector points from star 1 toward star 2. Positive z puts star 2 in front. The code finds the closest projected approach in each half-orbit and solves for first and last contact. The deepest instantaneous dip defines the primary eclipse.', ['binary', 'transit']);
