@@ -15,6 +15,8 @@ from astropy.time import Time
 from astropy.utils import iers
 
 FREQ = 16.383116
+# Lian et al. (2025), Eq. 6 and Table 3, evaluated at E=576204 for the LOT night.
+# Linear BJD + secular term + two light-time terms = 2461330.0611196873.
 EPOCH = 2461330.06112
 SITE = EarthLocation.from_geodetic((120 + 52/60 + 25/3600)*u.deg,
                                    (23 + 28/60 + 7/3600)*u.deg, 2862*u.m)
