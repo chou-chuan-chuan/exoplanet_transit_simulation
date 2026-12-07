@@ -52,10 +52,16 @@ function updateEquations(mode = 'transit', p = {}) {
       'T<sub>max</sub> = T<sub>lin</sub> + 0.036106202 + 0.004492028 − 0.007745567',
       'T<sub>max</sub> ≈ 2461330.06111969 BJD'
     ], 'Phase zero marks the predicted maximum nearest the midpoint of the Lulin observations on 16 October 2026. Lian et al. fitted pulse arrival times spanning 1934–2023. Their Table 3 gives the reference epoch BJD₀ = 2426159.50485, the period P₀ = 0.06103831875 d and the period-change coefficient β = 2.175 × 10⁻¹³ d per cycle. Both Lulin bands select cycle E = 576204. The calculation evaluates the two proposed orbital light-travel delays τ at the linear date, using it and both periastron dates on the same absolute BJD scale. All three corrections above are in days. Rounding the prediction to five decimal places gives the folding epoch 2461330.06112. The extra digits show how to reproduce the extrapolation to 2026.', ['cyTiming']);
-    add('Folding one night of observations', [
+    add('How to calculate pulsation phase', [
       'φ = frac[(BJD<sub>TDB</sub> − T₀) f]',
-      'T₀ = 2461330.06112,   f = 16.383116 d⁻¹'
-    ], 'The exposure midpoint times from AstroImageJ are converted from UTC at Lulin to BJD on the TDB scale. After selecting the predicted maximum, we fold this short run at the dominant frequency measured by TESS in Table 1. The fractional part gives the position within one 87.90-minute cycle. The 88-minute brightness cycle comes from the star’s radial pulsation. The proposed long-period companions enter the timing prediction through changes in light-travel time. Each filter’s observed peak can fall slightly before or after phase zero.', ['cyTiming']);
+      'T₀ = 2461330.06112,   f = 16.383116 d⁻¹',
+      'frac(3.25) = 0.25,   frac(−0.10) = 0.90'
+    ], 'We convert the midpoint of each Lulin exposure from UTC to BJD on the TDB scale. Subtract the predicted maximum T₀ to get elapsed days, then multiply by the TESS frequency f (Table 1) to get elapsed cycles. The function frac takes the fractional part: subtract the greatest integer less than or equal to the cycle count. This gives a phase from 0 up to, but excluding, 1. At 3.25 cycles after T₀ the star is a quarter of the way through its current cycle. The 87.90-minute brightness cycle comes from radial pulsation. The proposed long-period companions enter the timing prediction through changes in light-travel time.', ['cyTiming']);
+    add('How to calculate a phase difference', [
+      `Δφ = ${fraction('t<sub>B</sub> − t<sub>A</sub>', 'P')}`,
+      'Δφ = 0.3845 − 0.0045 = 0.3800 cycles',
+      'Δt = Δφ × P ≈ 0.38 × 87.90 min ≈ 33.4 min'
+    ], 'Phase locates one event within a cycle. A phase difference measures the interval from event A to event B in units of the pulsation period P. A positive value means B occurs later. In this model, g′ light peaks at phase 0.0045 (A) and the radius reaches its maximum at 0.3845 in the same cycle (B). The star therefore expands for another 33.4 minutes after peak light. When an interval crosses phase zero, count the cycle boundary: from 0.98 to 0.02 in the next cycle, the elapsed phase is (1 + 0.02) − 0.98 = 0.04 cycles.', []);
     add('Temperature and radius through the cycle', [
       `${fraction('dR', 'dt')} = −p (v<sub>rad</sub> − γ)`,
       'p = 1.33,   ⟨R⟩ = 1.60 R☉'
