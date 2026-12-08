@@ -72,8 +72,11 @@ const cyAquarii = (() => {
     document.querySelectorAll('.lot-key').forEach(key => { key.hidden = !show; });
   }
 
+  const updateStructure = createStructureView(cycle, seek);
+
   function render() {
     const [temp, radius, g, r] = sample(phase);
+    updateStructure(phase,temp,radius);
     $('pulsePhase').value = phase;
     $('pulseValue').value = phase.toFixed(4);
     $('pulseTemp').textContent = Math.round(temp).toLocaleString('en-US') + ' K';

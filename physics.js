@@ -5,7 +5,7 @@ const physicsSources = {
   cyTiming: ['Lian, Niu &amp; Xue (2025) · Tables 1 and 3, Eqs. 6–7', 'https://doi.org/10.3847/1538-4357/adc376'],
   cyAtmosphere: ['Castelli &amp; Kurucz · ATLAS9 model atmospheres', 'https://arxiv.org/abs/astro-ph/0405087'],
   cyExtinction: ['Cardelli, Clayton &amp; Mathis (1989) · wavelength-dependent extinction', 'https://doi.org/10.1086/167900'],
-  cyTemp: ['McNamara et al. (1996) · photometric temperature and gravity, Table 5 and Fig. 3', 'https://doi.org/10.1086/133841'],
+  cyTemp: ['McNamara et al. (1996) · photometric temperature and gravity, Table 5 and Fig. 3', 'https://doi.org/10.1086/133840'],
   cyRV: ['Fernley et al. (1987) · radial velocities, Table 3', 'https://doi.org/10.1093/mnras/225.2.451'],
   dynamics: ['NASA · binary orbits and the barycenter', 'https://imagine.gsfc.nasa.gov/features/yba/CygX1_mass/binary/equation_derive.html'],
   kepler: ['NASA/JPL · Kepler’s equation and orbital coordinates', 'https://ssd.jpl.nasa.gov/planets/approx_pos.html'],
