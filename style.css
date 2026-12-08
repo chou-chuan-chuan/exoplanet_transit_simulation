@@ -451,7 +451,7 @@ button:disabled { cursor: not-allowed; opacity: 0.5; }
 }
 .physics { margin-top: 18px; }
 summary { cursor: pointer; font-weight: 700; font-size: 1.1rem; padding: 8px 0; }
-.physics > summary {
+:is(.physics, .equation-disclosure) > summary {
   display: flex;
   align-items: center;
   gap: .4em;
@@ -461,8 +461,8 @@ summary { cursor: pointer; font-weight: 700; font-size: 1.1rem; padding: 8px 0; 
   font-weight: 400;
   letter-spacing: .025em;
 }
-.physics > summary::-webkit-details-marker { display: none; }
-.physics > summary::before {
+:is(.physics, .equation-disclosure) > summary::-webkit-details-marker { display: none; }
+:is(.physics, .equation-disclosure) > summary::before {
   content: "";
   flex: none;
   width: 0;
@@ -470,8 +470,8 @@ summary { cursor: pointer; font-weight: 700; font-size: 1.1rem; padding: 8px 0; 
   border-block: .18em solid transparent;
   border-left: .28em solid currentColor;
 }
-.physics[open] > summary::before { transform: rotate(90deg); }
-.physics[open] > summary { border-bottom: 1px solid var(--border); padding-bottom: 11px; }
+:is(.physics, .equation-disclosure)[open] > summary::before { transform: rotate(90deg); }
+:is(.physics, .equation-disclosure)[open] > summary { border-bottom: 1px solid var(--border); padding-bottom: 11px; }
 .physics p, .physics li { line-height: 1.7; color: #d1d8e2; }
 .physics a { color: #a8d6ff; }
 .equation { overflow-x: auto; padding: 8px; }
