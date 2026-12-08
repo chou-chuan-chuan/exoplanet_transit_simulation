@@ -113,9 +113,11 @@ const cyAquarii = (() => {
   $('pulseLarge').addEventListener('click', () => seek(maxRadiusIndex / cycle.length));
   $('pulsePlay').addEventListener('click', () => {
     if (raf !== null) { stop(); return; }
-    const start = performance.now(), initial = phase;
+    const initial = phase;
+    let start;
     $('pulsePlay').textContent = 'Pause animation';
     function tick(now) {
+      if (start === undefined) start = now;
       phase = (initial + (now - start) / 14000) % 1;
       render();
       raf = requestAnimationFrame(tick);
