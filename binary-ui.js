@@ -145,37 +145,61 @@
     render();
   }
   let currentMode = 'transit';
+  const groups = {
+    binary: {detachedCase: 'binary', contactCase: 'cas'},
+    pulse: {cyCase: 'pulse', blCase: 'bl'}
+  };
+  const lastCase = {binary: 'binary', pulse: 'pulse'};
+  function markButton(id, selected) {
+    $(id).setAttribute('aria-pressed', String(selected));
+    $(id).className = selected ? 'primary-button' : 'secondary-button';
+  }
   function setMode(mode) {
     if (currentMode === mode) return;
     currentMode = mode;
     stopAnimation();
     stop();
     active = mode === 'binary';
-    for (const name of ['transit', 'binary', 'pulse']) {
-      const selected = name === mode;
-      $(name + 'Panel').hidden = !selected;
-      const button = $(name + 'Mode');
-      button.setAttribute('aria-pressed', String(selected));
-      button.className = selected ? 'primary-button' : 'secondary-button';
+    markButton('transitMode', mode === 'transit');
+    $('transitPanel').hidden = mode !== 'transit';
+    for (const [group, cases] of Object.entries(groups)) {
+      const selected = Object.values(cases).includes(mode);
+      if (selected) lastCase[group] = mode;
+      $(group + 'Cases').hidden = !selected;
+      markButton(group + 'Mode', selected);
+      for (const [id, name] of Object.entries(cases)) {
+        $(name + 'Panel').hidden = name !== mode;
+        markButton(id, lastCase[group] === name);
+      }
     }
     const descriptions = {
+      cas: ['V1107 Cas · Contact Binary', 'Compare a rotating contact binary with one night of V and R photometry from the Lulin One-meter Telescope.', 'V1107 Cas · Roche geometry · Lulin Observatory'],
       transit: ['Transit & Binary Star Visual Simulator', 'Adjust the orbital and limb-darkening parameters to explore the transit geometry and normalized light curve.', 'Circular-orbit transit model · midpoint annulus integration · quadratic limb darkening'],
       binary: ['Transit & Binary Star Visual Simulator', 'Explore barycentric orbits, eclipses and radial velocities.', 'Keplerian binary orbit · spherical stars · bolometric flux'],
+      bl: ['BL Cam · V-band Pulsation', 'Compare 196 exposures from Lulin Observatory over 114.5 minutes with the same measurements folded into one pulsation cycle.', 'BL Camelopardalis · V-band photometry · Lulin Observatory'],
       pulse: ['CY Aquarii · Radial Pulsation', 'Follow one 87.90-minute pulsation of CY Aquarii and compare its changing light with measurements from Lulin Observatory.', 'CY Aquarii · radial pulsation · Lulin Observatory photometry']
     };
     const [title, subtitle, footer] = descriptions[mode];
     document.querySelector('h1').textContent = title;
     document.querySelector('.subtitle').textContent = subtitle;
     document.querySelector('.site-footer').textContent = footer;
+    v1107Cas.setActive(mode === 'cas');
+    blCam.setActive(mode === 'bl');
     cyAquarii.setActive(mode === 'pulse');
     if (active) render();
     if (mode === 'transit') updateApp();
     updateEquations(mode, p);
   }
-  for (const name of ['transit', 'binary', 'pulse']) {
-    $(name + 'Mode').addEventListener('click', () => setMode(name));
+  $('transitMode').addEventListener('click', () => setMode('transit'));
+  for (const [group, cases] of Object.entries(groups)) {
+    $(group + 'Mode').addEventListener('click', () => setMode(lastCase[group]));
+    for (const [id, name] of Object.entries(cases)) {
+      $(id).addEventListener('click', () => setMode(name));
+    }
   }
   document.addEventListener('DOMContentLoaded', () => {
+    if (location.hash === '#v1107-cas') setMode('cas');
+    if (location.hash === '#bl-cam') setMode('bl');
     if (location.hash === '#cy-aquarii') setMode('pulse');
   });
   $('binaryPreset').addEventListener('change', reset);

@@ -8,7 +8,7 @@
   <link rel="icon" type="image/png" sizes="512x512" href="assets/branding/favicon.png">
   <link rel="apple-touch-icon" href="assets/branding/favicon.png">
   <link rel="preload" href="assets/fonts/quanfangwei-supplement/QuanFangweiSupplementScript-Regular.woff2?v=1.048" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="style.css?v=cy-aquarii">
+  <link rel="stylesheet" href="style.css?v=pulsators">
 </head>
 <body>
   <header class="site-header">
@@ -22,7 +22,15 @@
   <nav class="mode-switch" aria-label="Simulation mode">
     <button id="transitMode" class="primary-button" type="button" aria-pressed="true">Planetary Transit</button>
     <button id="binaryMode" class="secondary-button" type="button" aria-pressed="false">Binary Stars</button>
-    <button id="pulseMode" class="secondary-button" type="button" aria-pressed="false">CY Aquarii · Radial Pulsation</button>
+    <button id="pulseMode" class="secondary-button" type="button" aria-pressed="false">Pulsating Stars</button>
+  </nav>
+  <nav id="binaryCases" class="mode-switch" aria-label="Binary star system" hidden>
+    <button id="detachedCase" type="button" class="primary-button" aria-pressed="true">Detached binaries</button>
+    <button id="contactCase" type="button" class="secondary-button" aria-pressed="false">V1107 Cas · LOT</button>
+  </nav>
+  <nav id="pulseCases" class="mode-switch" aria-label="Pulsating star" hidden>
+    <button id="cyCase" type="button" class="primary-button" aria-pressed="true">CY Aquarii</button>
+    <button id="blCase" type="button" class="secondary-button" aria-pressed="false">BL Cam</button>
   </nav>
   <details id="physics" class="physics plot-card"><summary>Physics &amp; Equations</summary><div id="equations"></div></details>
   <main id="transitPanel" class="app-shell">
@@ -105,6 +113,53 @@
     </section>
   </section>
 
+  <section id="casPanel" class="pulse-shell" aria-label="V1107 Cas contact binary" hidden>
+    <div class="plot-card pulse-controls">
+      <div class="pulse-actions">
+        <button id="casPlay" class="primary-button" type="button">Play animation</button>
+        <button id="casMin" class="secondary-button" type="button">Observed minimum</button>
+        <button id="casSide" class="secondary-button" type="button">Quadrature</button>
+      </div>
+      <label class="pulse-slider">Orbital phase
+        <input id="casPhase" type="range" min="-0.125" max="0.875" step="0.0001" value="0.25">
+        <output id="casValue" for="casPhase">0.2500</output>
+      </label>
+    </div>
+    <div class="pulse-plots cas-plots">
+      <article class="plot-card">
+        <div class="card-heading"><h2>Contact binary</h2><span>6 h 34 min</span></div>
+        <div class="cas-views">
+          <figure><figcaption>Observer view · 72.3°</figcaption><canvas id="casSky" aria-label="Projected shared Roche surface"></canvas></figure>
+          <figure><figcaption>Orbital plane</figcaption><canvas id="casTop" aria-label="Face-on orbit around the centre of mass"></canvas></figure>
+        </div>
+        <div class="cas-key"><span>4,657 K · cooler</span><span>5,200 K · hotter</span></div>
+        <label class="cas-front">In front at phase zero
+          <select id="casFront"><option value="0">Cooler star</option><option value="0.5">Hotter star</option></select>
+        </label>
+        <p class="reset-note">Only one minimum was observed. Switch the foreground star to compare the two possible alignments.</p>
+      </article>
+      <article class="plot-card">
+        <div class="card-heading"><h2>V and R light curves</h2><span>Lulin · 30 Oct 2026</span></div>
+        <div class="cas-options">
+          <label><input type="checkbox" id="casObservations" checked> Show LOT data</label>
+          <label><input type="checkbox" id="casZoom"> Observed interval only</label>
+        </div>
+        <div class="pulse-legend">
+          <span class="g-band">━ Model V</span><span class="r-band">━ Model R</span>
+          <span class="g-band cas-point">● LOT V (283)</span><span class="r-band cas-point">● LOT R (282)</span>
+        </div>
+        <svg id="casPlot" role="img" aria-label="Model and measured relative flux versus orbital phase"></svg>
+        <div id="casReadout" class="pulse-mags"></div>
+        <p class="reset-note">The shaded area covers the 200.1 minutes observed at Lulin. Outside it, only the model is shown.</p>
+        <table id="casComparison">
+          <caption>Mean relative flux within ±0.01 cycles of minimum</caption>
+          <thead><tr><th scope="col">Band</th><th scope="col">LOT</th><th scope="col">Model</th><th scope="col">LOT − model</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </article>
+    </div>
+  </section>
+
   <section id="pulsePanel" class="pulse-shell" aria-label="CY Aquarii radial pulsation" hidden>
     <div class="plot-card pulse-controls">
       <div class="pulse-actions">
@@ -148,17 +203,53 @@
     <p class="pulse-caption">Compare <strong>g′ light maximum</strong> with <strong>Maximum radius</strong>. The star keeps expanding after peak light. By phase 0.38, cooling has already dimmed both bands.</p>
   </section>
 
+  <section id="blPanel" class="pulse-shell" aria-label="BL Cam V-band photometry" hidden>
+    <div class="plot-card pulse-controls">
+      <div class="pulse-actions">
+        <button id="blPlay" type="button" class="primary-button">Play animation</button>
+        <button id="blPeak" type="button" class="secondary-button">Peak light</button>
+      </div>
+      <label class="pulse-slider">Exposure
+        <input id="blTime" type="range" min="1" step="1" value="1">
+        <output id="blIndex" for="blTime"></output>
+      </label>
+      <output id="blReadout" for="blTime"></output>
+    </div>
+    <div class="pulse-legend bl-legend">
+      <span>● First 56.3 min</span><span>● Next 56.3 min</span><span>● Remaining exposures</span>
+      <label><input type="checkbox" id="blFit" checked> ━ Four-harmonic fit</label>
+      <label><input type="checkbox" id="blCheck"> + Comparison C2</label>
+    </div>
+    <div class="pulse-plots bl-plots">
+      <article class="plot-card">
+        <div class="card-heading"><h2>One night at Lulin</h2><span>16 Oct 2026 · UTC</span></div>
+        <svg id="blNight" role="img" aria-label="Relative V magnitude by elapsed time"></svg>
+        <p class="pulse-caption">Each dot represents a 30-second exposure. Follow the rapid rise to peak light and the slower decline. Brighter points sit higher.</p>
+      </article>
+      <article class="plot-card">
+        <div class="card-heading"><h2>Two cycles folded together</h2><span>56.30 min per cycle</span></div>
+        <svg id="blPhase" role="img" aria-label="Relative V magnitude by phase from fitted maximum"></svg>
+        <p class="pulse-caption">The same measurements overlap when folded at the published frequency. Select a point in either chart to find it in both.</p>
+      </article>
+    </div>
+  </section>
+
   <footer class="site-footer">
     Circular-orbit transit model · midpoint annulus integration · quadratic limb darkening
   </footer>
 
-  <script src="physics.js?v=cy-aquarii-phase"></script>
+  <script src="physics.js?v=pulsators"></script>
   <script src="app.js?v=stacked-math"></script>
   <script src="binary-model.js"></script>
   <script src="assets/cy-aquarii/cycle.js"></script>
   <script src="structure.js"></script>
   <script src="pulsation.js"></script>
-  <script src="binary-ui.js?v=cy-aquarii"></script>
+  <script src="contact-model.js"></script>
+  <script src="assets/v1107-cas/lot.js"></script>
+  <script src="v1107.js?v=lot-comparison"></script>
+  <script src="assets/bl-cam/lot.js"></script>
+  <script src="bl-cam.js"></script>
+  <script src="binary-ui.js?v=pulsators"></script>
   <script src="assets/cy-aquarii/frequencies.js"></script>
   <script src="fourier.js"></script>
 </body>
