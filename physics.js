@@ -2,6 +2,10 @@
 
 // Browser-native text and HTML keep equations readable from a local file.
 const physicsSources = {
+  blPeriod: ['Fauvaud et al. (2006) · A comprehensive study of the SX Phoenicis star BL Camelopardalis', 'https://doi.org/10.1051/0004-6361:20053841'],
+  casPaper: ['Liu et al. (2016) · A precontact binary and a shallow contact binary are in the same field', 'https://doi.org/10.1093/pasj/psw023'],
+  casMethod: ['Wilson &amp; Devinney (1971) · modelling the light curves of close binaries', 'https://articles.adsabs.harvard.edu/pdf/1971ApJ...166..605W'],
+  casCatalog: ['WUMaCat · V1107 Cas, orbital and stellar parameters', 'https://wumacat.aob.rs/Stars/Details/521'],
   cyTiming: ['Lian, Niu &amp; Xue (2025) · Tables 1 and 3, Eqs. 6–7', 'https://doi.org/10.3847/1538-4357/adc376'],
   cyAtmosphere: ['Castelli &amp; Kurucz · ATLAS9 model atmospheres', 'https://arxiv.org/abs/astro-ph/0405087'],
   cyExtinction: ['Cardelli, Clayton &amp; Mathis (1989) · wavelength-dependent extinction', 'https://doi.org/10.1086/167900'],
@@ -44,7 +48,47 @@ function updateEquations(mode = 'transit', p = {}) {
   }
   const phaseAngle = fraction('2πt', 'P');
   const intensityRatio = fraction('I(μ)', 'I(1)');
-  if (mode === 'pulse') {
+  if (mode === 'cas') {
+    add('One night at Lulin', [
+      `φ = ${fraction('JD<sub>UTC</sub> − T₀', 'P')}`,
+      'P = 0.273411 d ≈ 393.71 min',
+      'T₀ ≈ 2461344.12804 JD<sub>UTC</sub>'
+    ], 'The Lulin One-meter Telescope recorded 283 V and 282 R exposures on 30 October 2026. The shaded region spans 51% of the published orbital period P. Phase zero comes from this night’s data. We fit a quadratic to each band within ten minutes of the dip, weighting by inverse flux variance, then average the two minimum times. Negative phases precede the dip. Only one minimum falls within the observing window, so you can explore either star in front.', ['casCatalog']);
+    add('Why is the mass ratio 0.56?', [
+      `q = ${fraction('M<sub>hot</sub>', 'M<sub>cool</sub>')} = ${fraction('1', '1.797')} ≈ 0.556`,
+      'T<sub>cool</sub> = 4657 K,   T<sub>hot</sub> = 5200 K'
+    ], 'Liu et al. used complete V, R<sub>C</sub> and I<sub>C</sub> light curves to identify V1107 Cas as a W-type shallow contact binary. The less massive star is hotter. Their photometric solution gives the cooler star’s mass divided by the hotter star’s mass as 1.797 ± 0.006. WUMaCat reverses the component order. We follow its convention and use the rounded ratio 0.56. The catalogue also supplies the temperatures and inclination.', ['casPaper', 'casCatalog']);
+    add('Why the stars share a surface', [
+      `Ω = ${fraction('1','r₁')} + ${fraction('q','r₂')} + ${fraction('1 + q','2')}(x² + y²) − qx`,
+      'Ω = Ω<sub>in</sub> − f (Ω<sub>in</sub> − Ω<sub>out</sub>)',
+      'f = 0.15,   i = 72.3°'
+    ], 'The stars rotate once per circular orbit. In the rotating frame their centres lie at x = 0 and x = 1, with distances r₁ and r₂ measured in units of their separation. The Roche potential Ω combines gravity and rotation. At f = 0 the lobes just touch. Liu et al. found a fill-out factor of 15.2 ± 1.8%. We use 15%, which opens the narrow neck visible at quadrature. The cross in the orbital view marks the centre of mass.', ['casPaper', 'casMethod']);
+    add('How the model predicts the V and R curves', [
+      `B<sub>λ</sub>(T) = ${fraction('2hc²', 'λ⁵')} ${fraction('1', `exp(${fraction('hc', 'λkT')}) − 1`)}`,
+      'I<sub>b</sub>(μ) = B<sub>λ</sub>(T) [1 − u<sub>b</sub>(1 − μ)]',
+      'F<sub>b</sub> ∝ ∑ I<sub>b</sub>(μ) ΔA<sub>sky</sub>'
+    ], 'At each phase the nearest visible surface supplies the light in each sky pixel. The model uses a fixed temperature for each lobe and Planck intensity at one representative wavelength per band. The angle between the surface normal and our line of sight has cosine μ. Linear limb darkening makes the edges fainter. The simulator assumes 550 nm and u = 0.70 for V, and 650 nm and u = 0.60 for R. These are illustrative choices. A full passband calculation would use the measured filter and detector response.', []);
+    add('Comparing the model with the LOT points', [
+      `F<sub>rel</sub> = ${fraction('F', '⟨F⟩<sub>0.22–0.28</sub>')}`
+    ], 'Each curve and each set of observations is divided by its own mean near quadrature. The points use AstroImageJ target flux relative to five comparison stars at exposure midpoint. The FITS headers identify filters V_319142 and R_10349. All 565 target peaks fall below 55,000 ADU. Open circles flag two R measurements above the 30,000 ADU linearity warning. Both thresholds are software settings.', []);
+    add('What changes when you swap the foreground star?', [
+      'φ<sub>other</sub> = φ + 0.5 cycles'
+    ], 'Select Observed minimum and change the foreground star. Covering the hotter surface removes more light in this model. The observations stay fixed as the model moves by half an orbit. Below the graph, the comparison averages both predictions and observations at the same exposure times within 0.01 cycles of the dip. This simplified calculation uses published geometry and omits spots, gravity darkening and mutual heating. The depth difference alone cannot identify which effect matters most.', []);
+  } else if (mode === 'bl') {
+    add('What does the V band measure?', [
+      'm = −2.5 log<sub>10</sub>(F)', 'ΔV = m − ⟨m⟩'
+    ], 'BL Camelopardalis is an SX Phoenicis pulsator. Its dominant frequency is consistent with a radial mode. V-band brightness alone cannot separate changes in temperature and radius. AstroImageJ measured the target flux F relative to seven comparison stars. We subtract the mean magnitude of all 196 retained exposures. The export omits frames 18 and 24 of 198. Comparison star C2 uses the other six stars and its own mean. Its scatter is 0.0052 mag.', ['blPeriod']);
+    add('Why do the two cycles line up?', [
+      'f = 25.5769 cycles per day',
+      `P = ${fraction('1', 'f')} ≈ 56.30 min`,
+      'φ = frac[(JD<sub>UTC</sub> − T₀) f + 0.5] − 0.5',
+      'T₀ ≈ 2461330.324066 JD<sub>UTC</sub>'
+    ], 'Both plots show the same exposures from 16 October 2026. We use their midpoints in JD UTC because the exported BJD column contains zeros. The local reference T₀ is the fitted light maximum near the middle of this run. The Peak light button selects the nearest exposure. Taking the fractional part after adding half a cycle, then subtracting half a cycle, puts the peak at the centre of the folded plot. Negative phases come before maximum.', ['blPeriod']);
+    add('How the curve follows the observations', [
+      'ΔV = a₀ + ∑ [aₖ cos(kθ) + bₖ sin(kθ)]',
+      `θ = ${fraction('2πt', 'P')},   k = 1, 2, 3, 4`
+    ], 'Here t is the time since the first exposure midpoint. We fit four harmonics by unweighted least squares at the published frequency. The fitted peak-to-peak range is 0.304 mag. This short run captures the shape of the pulse but cannot resolve the nearby frequencies seen in longer studies.', ['blPeriod']);
+  } else if (mode === 'pulse') {
     add('Where does phase zero come from?', [
       'T<sub>lin</sub> = BJD₀ + P₀ E',
       `T<sub>max</sub> = T<sub>lin</sub> + ${fraction('β E²', '2')} + τ<sub>A</sub> + τ<sub>B</sub>`,

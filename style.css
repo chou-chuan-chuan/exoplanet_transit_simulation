@@ -549,3 +549,52 @@ summary { cursor: pointer; font-weight: 700; font-size: 1.1rem; padding: 8px 0; 
   .pulse-stats { flex-direction: column; gap: .5rem; }
   .pulse-actions { gap: .3rem; }
 }
+
+#binaryCases { margin-top: 10px; }
+#binaryCases button { font-size: .9rem; }
+.cas-views { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.cas-views figure { margin: 0; min-width: 0; }
+.cas-views figcaption { font-size: .77rem; color: #c0c8cf; min-height: 2.6em; }
+.cas-views canvas { width: 100%; height: auto; aspect-ratio: 1; background: #090b0f; border: 1px solid var(--border); }
+.cas-key, .cas-options, .cas-front { font-size: .86rem; margin: 12px 0; }
+.cas-key, .cas-options { display: flex; gap: 8px 20px; flex-wrap: wrap; }
+.cas-key span:first-child { color: #ffd09a; }
+.cas-key span:last-child { color: #bcdeff; }
+.cas-front { display: block; }
+.cas-front select { margin-top: 5px; }
+#casPlot { display: block; width: 100%; height: clamp(270px, 24vw, 370px); margin-top: .6rem; background: #090b0f; }
+#casPlot text { fill: #d5dce4; font: 15px var(--font-ui); }
+@media (min-width: 761px) {
+  .cas-plots { grid-template-columns: minmax(280px, 1fr) minmax(0, 1.6fr); }
+}
+@media (max-width: 760px) {
+  .cas-views canvas { max-width: 215px; }
+  .cas-views figcaption { min-height: 0; }
+  #casPanel .pulse-legend { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; }
+}
+
+#casComparison {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: .85rem;
+  margin-top: .9rem;
+  text-align: right;
+}
+#casComparison caption { text-align: left; color: #c0c8cf; padding-bottom: .4rem; }
+#casComparison th, #casComparison td { padding: .25rem .15rem; border-top: 1px solid var(--border); }
+#casComparison th:first-child { text-align: left; }
+
+.bl-legend { margin-top: 16px; }
+.bl-legend span:nth-child(1) { color: #79e3cf; }
+.bl-legend span:nth-child(2) { color: #ffb28c; }
+.bl-legend span:nth-child(3) { color: #aca7ed; }
+.bl-plots svg { display: block; width: 100%; height: clamp(275px, 28vw, 400px); background: var(--field); cursor: crosshair; }
+.bl-plots svg text { fill: #ccd2d6; font: 15px var(--font-ui); }
+.bl-plots .pulse-caption { margin-bottom: 0; font-size: .9rem; }
+#blReadout { font-variant-numeric: tabular-nums; }
+@media (min-width: 851px) {
+  .bl-plots { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 850px) {
+  .bl-plots { grid-template-columns: minmax(0, 1fr); }
+}
