@@ -2,6 +2,9 @@
 
 // Browser-native text and HTML keep equations readable from a local file.
 const physicsSources = {
+  pegVSX: ['AAVSO VSX · ZTF J000012.42+242608.7 (HADS)', 'https://www.aavso.org/vsx/index.php?view=detail.top&oid=1547669'],
+  eriVSX: ['AAVSO VSX · CSS_J033113.2−140218 (DSCT)', 'https://www.aavso.org/vsx/index.php?view=detail.top&oid=365811'],
+  dsct: ['AAVSO · δ Scuti and high-amplitude δ Scuti stars', 'https://vsx.aavso.org/index.php?view=about.vartypes'],
   blPeriod: ['Fauvaud et al. (2006) · A comprehensive study of the SX Phoenicis star BL Camelopardalis', 'https://doi.org/10.1051/0004-6361:20053841'],
   casPaper: ['Liu et al. (2016) · A precontact binary and a shallow contact binary are in the same field', 'https://doi.org/10.1093/pasj/psw023'],
   casMethod: ['Wilson &amp; Devinney (1971) · modelling the light curves of close binaries', 'https://articles.adsabs.harvard.edu/pdf/1971ApJ...166..605W'],
@@ -74,6 +77,33 @@ function updateEquations(mode = 'transit', p = {}) {
     add('What changes when you swap the foreground star?', [
       'φ<sub>other</sub> = φ + 0.5 cycles'
     ], 'Select Observed minimum and change the foreground star. Covering the hotter surface removes more light in this model. The observations stay fixed as the model moves by half an orbit. Below the graph, the comparison averages both predictions and observations at the same exposure times within 0.01 cycles of the dip. This simplified calculation uses published geometry and omits spots, gravity darkening and mutual heating. The depth difference alone cannot identify which effect matters most.', []);
+  } else if (mode === 'peg' || mode === 'eri' || mode === 'compare') {
+    const compare = mode === 'compare';
+    if (compare) {
+      add('What does the same phase mean?', [
+        `φ = frac[${fraction('t − T₀', 'P')} + 0.5] − 0.5`,
+        'Δt = φ P'
+      ], 'Each star has its own period P and fitted time of maximum light T₀ in the selected band. The fractional part wraps each cycle around phase zero. At phase 0.25, BL Cam is 14.1 minutes past peak light and the Eridanus star is 32.8 minutes past peak light. Playback advances the same fraction of each cycle. The four stars were observed at different times.', ['blPeriod', 'cyTiming', 'pegVSX', 'eriVSX']);
+    } else {
+      const peg = mode === 'peg';
+      const d = deltaScuti[mode];
+      add(peg ? 'A high-amplitude δ Scuti star in Pegasus' : 'A δ Scuti star in Eridanus', [
+        peg ? 'P = 0.0810688 d ≈ 116.74 min' : 'P = 0.091028 d ≈ 131.08 min',
+        'T₀ ≈ ' + (d.startJD + d.peakMinute/1440).toFixed(6) + ' JD<sub>UTC</sub>',
+        `φ = frac[${fraction('JD<sub>UTC</sub> − T₀', 'P')} + 0.5] − 0.5`
+      ], 'The AAVSO International Variable Star Index supplies the classification and period. Lulin exposure midpoints are in JD UTC. We centre phase on the fitted light maximum for this night. The fractional part wraps earlier times to negative phases down to −0.5. Peak light selects the nearest exposure. ' + (peg ? 'The run spans 0.94 cycles. The fit bridges the missing interval, so the faintest part of the curve is less certain.' : 'The run spans 1.19 cycles. The overlapping points show how closely the next cycle follows the first.'), [peg ? 'pegVSX' : 'eriVSX', 'dsct']);
+      add('From flux to relative magnitude', [
+        'm = −2.5 log<sub>10</sub>(F)', 'Δm = m − ⟨m⟩'
+      ], (peg ? 'Lulin recorded 162 r′ exposures of 35 seconds each. AstroImageJ measured the target flux relative to nine comparison stars. C2' : 'Lulin recorded 294 V exposures of 26 seconds each. AstroImageJ measured the target flux relative to five comparison stars. C3') + ' serves as a check against the other comparison stars. Each series uses its own mean magnitude. A single band cannot independently measure changes in radius and temperature.', []);
+    }
+    add('Fitting the pulse shape', [
+      'm(θ) = a₀ + ∑ [aₖ cos(kθ) + bₖ sin(kθ)]',
+      `θ = ${fraction('2πt', 'P')},   k = 1, 2, 3, 4`,
+      'A = m<sub>faint</sub> − m<sub>bright</sub>'
+    ], 'We fit four harmonics to the Lulin magnitudes by unweighted least squares at a fixed period. The peak-to-peak amplitude A measures the fitted range. Raw extremes can include noise. The harmonics describe the shape of the light curve and do not establish separate pulsation modes.', []);
+    if (compare) add('Comparing shapes across filters', [
+      'Δm = m − a₀', `S = ${fraction('m<sub>faint</sub> − m', 'A')}`
+    ], 'The default chart subtracts each fit’s full-cycle mean a₀ from the curve and its measurements. Equal amplitudes maps the faintest fitted value to 0 and the brightest to 1. Measured points can fall outside that range. The rise time runs from minimum light to the next maximum. The CY Aquarii curve here uses the Lulin fit in the selected filter. Its individual simulation uses a temperature and radius model.', []);
   } else if (mode === 'bl') {
     add('What does the V band measure?', [
       'm = −2.5 log<sub>10</sub>(F)', 'ΔV = m − ⟨m⟩'

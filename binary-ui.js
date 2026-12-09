@@ -147,7 +147,7 @@
   let currentMode = 'transit';
   const groups = {
     binary: {detachedCase: 'binary', contactCase: 'cas'},
-    pulse: {cyCase: 'pulse', blCase: 'bl'}
+    pulse: {cyCase: 'pulse', blCase: 'bl', pegCase: 'peg', eriCase: 'eri', compareCase: 'compare'}
   };
   const lastCase = {binary: 'binary', pulse: 'pulse'};
   function markButton(id, selected) {
@@ -176,6 +176,9 @@
       cas: ['V1107 Cas · Contact Binary', 'Compare a rotating contact binary with one night of V and R photometry from the Lulin One-meter Telescope.', 'V1107 Cas · Roche geometry · Lulin Observatory'],
       transit: ['Transit & Binary Star Visual Simulator', 'Adjust the orbital and limb-darkening parameters to explore the transit geometry and normalized light curve.', 'Circular-orbit transit model · midpoint annulus integration · quadratic limb darkening'],
       binary: ['Transit & Binary Star Visual Simulator', 'Explore barycentric orbits, eclipses and radial velocities.', 'Keplerian binary orbit · spherical stars · bolometric flux'],
+      peg: ['ZTF J000012.42+242608.7 · Pegasus', 'Follow the steep rise of this high-amplitude δ Scuti star through 162 r′ exposures at Lulin. The run covers 94% of a cycle.', 'Pegasus · HADS · Lulin Observatory'],
+      eri: ['CSS_J033113.2−140218 · Eridanus', 'Explore a δ Scuti star through 294 V exposures at Lulin. The final 19% of a cycle repeats phases observed earlier in the night.', 'Eridanus · DSCT · Lulin Observatory'],
+      compare: ['Compare Pulsating Stars', 'Align four stars at peak light. Compare their periods and amplitudes, or scale each curve to the same height to see how quickly each star brightens.', 'Lulin Observatory · Four-harmonic fits to differential photometry'],
       bl: ['BL Cam · V-band Pulsation', 'Compare 196 exposures from Lulin Observatory over 114.5 minutes with the same measurements folded into one pulsation cycle.', 'BL Camelopardalis · V-band photometry · Lulin Observatory'],
       pulse: ['CY Aquarii · Radial Pulsation', 'Follow one 87.90-minute pulsation of CY Aquarii and compare its changing light with measurements from Lulin Observatory.', 'CY Aquarii · radial pulsation · Lulin Observatory photometry']
     };
@@ -184,7 +187,8 @@
     document.querySelector('.subtitle').textContent = subtitle;
     document.querySelector('.site-footer').textContent = footer;
     v1107Cas.setActive(mode === 'cas');
-    blCam.setActive(mode === 'bl');
+    for (const [name, view] of Object.entries(photometryViews)) view.setActive(name === mode);
+    compareStars.setActive(mode === 'compare');
     cyAquarii.setActive(mode === 'pulse');
     if (active) render();
     if (mode === 'transit') updateApp();
@@ -199,6 +203,9 @@
   }
   document.addEventListener('DOMContentLoaded', () => {
     if (location.hash === '#v1107-cas') setMode('cas');
+    if (location.hash === '#pegasus') setMode('peg');
+    if (location.hash === '#eridanus') setMode('eri');
+    if (location.hash === '#compare-pulsating-stars') setMode('compare');
     if (location.hash === '#bl-cam') setMode('bl');
     if (location.hash === '#cy-aquarii') setMode('pulse');
   });

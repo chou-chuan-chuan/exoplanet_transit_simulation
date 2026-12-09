@@ -1,9 +1,34 @@
 'use strict';
 
-const blCam = (() => {
-  const {samples, frequency, peakMinute, coefficients} = blCamData;
+// Share the BL Cam layout and controls, with independent playback for each star.
+function createPhotometryView(id, data, band, checkStar, exposure) {
+  const {samples, frequency, peakMinute, coefficients} = data;
   const period = 1440 / frequency;
-  const $ = id => document.getElementById(id);
+  const duration = samples.at(-1)[0];
+  const $ = key => document.getElementById(key.replace(/^bl/, id));
+  if (id !== 'bl') {
+    const panel = document.getElementById('blPanel').cloneNode(true);
+    panel.id = id + 'Panel';
+    panel.setAttribute('aria-label', (id === 'peg' ? 'Pegasus' : 'Eridanus') + ' photometry');
+    for (const node of panel.querySelectorAll('[id]')) node.id = id + node.id.slice(2);
+    for (const node of panel.querySelectorAll('[for]')) node.htmlFor.value = id + 'Time';
+    document.getElementById('comparePanel').before(panel);
+    const legend = panel.querySelectorAll('.bl-legend span');
+    legend[0].textContent = id === 'peg' ? '● LOT r′ (162)' : '● First 131.1 min';
+    legend[1].hidden = id === 'peg';
+    legend[1].textContent = '● Remaining exposures';
+    legend[2].hidden = true;
+    $('blCheck').nextSibling.textContent = ' + Comparison ' + checkStar;
+    const cards = panel.querySelectorAll('article');
+    cards[0].querySelector('span').textContent = '30 Oct 2026 · UTC';
+    cards[0].querySelector('p').textContent = duration.toFixed(1) + ' minutes of ' + band + ' photometry with ' + exposure + '-second exposures. Select a dot to locate it on both charts.';
+    cards[1].querySelector('h2').textContent = 'Folded light curve';
+    cards[1].querySelector('span').textContent = period.toFixed(2) + ' min per cycle';
+    cards[1].querySelector('p').textContent = id === 'peg'
+      ? 'The dashed segment fills a gap of about seven minutes. Only the solid part of the fit has observations in this run.'
+      : 'The two colours overlap where the same phase was observed twice. Peak brightness sets phase zero.';
+    for (const svg of panel.querySelectorAll('svg')) svg.setAttribute('aria-label', svg.getAttribute('aria-label').replace(' V ', ' ' + band + ' '));
+  }
   const slider = $('blTime');
   slider.max = samples.length;
   const colours = ['#79e3cf', '#ffb28c', '#aca7ed'];
@@ -14,15 +39,6 @@ const blCam = (() => {
   function phase(t) {
     const cycles = (t - peakMinute) / period;
     return cycles - Math.floor(cycles + .5);
-  }
-
-  function fit(t) {
-    const angle = 2 * Math.PI * t / period;
-    let mag = coefficients[0];
-    for (let k = 1; k <= 4; k++) {
-      mag += coefficients[2*k-1] * Math.cos(k*angle) + coefficients[2*k] * Math.sin(k*angle);
-    }
-    return mag;
   }
 
   function stop() {
@@ -41,27 +57,29 @@ const blCam = (() => {
 
   function makeChart(svg, folded) {
     const width = svg.clientWidth, height = svg.clientHeight;
-    const x = t => 48 + (folded ? phase(t) + .5 : t / 115) * (width - 68);
-    const y = mag => 30 + (mag + .20) / .35 * (height - 82);
+    const limit = Math.ceil(duration / 5) * 5;
+    const x = t => 48 + (folded ? phase(t) + .5 : t / limit) * (width - 68);
+    const step = id === 'eri' ? .05 : .1;
+    const y = mag => 30 + (mag / step + 2) / (id === 'eri' ? 4 : 3.5) * (height - 82);
     svg.setAttribute('viewBox', '0 0 ' + width + ' ' + height);
-    let html = '<text x="9" y="18">ΔV (mag)</text>';
-    for (let i = -2; i <= 1; i++) {
-      const py = y(i/10);
+    let html = '<text x="9" y="18">Δ' + band + ' (mag)</text>';
+    for (let i = -2; i <= (id === 'eri' ? 2 : 1); i++) {
+      const py = y(i*step);
       html += `<path stroke="#32373c" d="M48 ${py}H${width-20}"/>
-        <text x="40" text-anchor="end" y="${py+5}">${(i/10).toFixed(1)}</text>`;
+        <text x="40" text-anchor="end" y="${py+5}">${(i*step).toFixed(step === .05 ? 2 : 1)}</text>`;
     }
-    const ticks = folded ? [-.5, -.25, 0, .25, .5] : [0, 25, 50, 75, 100];
+    const ticks = folded ? [-.5, -.25, 0, .25, .5] : id === 'eri' ? [0, 40, 80, 120, 160] : [0, 25, 50, 75, 100];
     for (const tick of ticks) {
       const px = folded ? 48 + (tick + .5)*(width-68) : x(tick);
       html += `<text text-anchor="middle" x="${px}" y="${height-30}">${tick}</text>`;
     }
     html += `<text text-anchor="middle" x="${width/2+10}" y="${height-8}">${folded ? 'Phase from maximum' : 'Minutes from first exposure'}</text>`;
     if ($('blFit').checked) {
-      const points = Array.from({length: 481}, (_, i) => {
-        const t = folded ? peakMinute + (i/480 - .5)*period : i/480*115;
-        return (48 + i/480*(width-68)) + ',' + y(fit(t));
-      });
-      html += `<polyline fill="none" stroke="#edf2f5" stroke-width="1.6" points="${points.join(' ')}"/>`;
+      html += lightCurves.line(f => {
+        const t = folded ? peakMinute + (f - .5)*period : f*limit;
+        return [48 + f*(width-68), y(lightCurves.fit(coefficients, t/period)),
+          folded && !lightCurves.covered(data, f-.5)];
+      }, '#edf2f5');
     }
     for (const [t, mag, check] of samples) {
       html += `<circle cx="${x(t)}" cy="${y(mag)}" r="2.5" fill="${colours[Math.floor(t/period)]}"/>`;
@@ -83,7 +101,7 @@ const blCam = (() => {
     if (!active) return;
     const [time, mag] = samples[slider.valueAsNumber - 1];
     $('blIndex').value = slider.value + ' / ' + samples.length;
-    $('blReadout').value = time.toFixed(1) + ' min · φ ' + phase(time).toFixed(3) + ' · ΔV ' + mag.toFixed(3) + ' mag';
+    $('blReadout').value = time.toFixed(1) + ' min · φ ' + phase(time).toFixed(3) + ' · Δ' + band + ' ' + mag.toFixed(3) + ' mag';
     for (const {x, y, cursor, point} of charts) {
       cursor.setAttribute('x1', x(time));
       cursor.setAttribute('x2', x(time));
@@ -111,9 +129,15 @@ const blCam = (() => {
   $('blFit').onchange = $('blCheck').onchange = redraw;
   new ResizeObserver(redraw).observe($('blNight'));
   document.addEventListener('visibilitychange', () => { if (document.hidden) stop(); });
-  $('blPeak').click();
+  seek(([t]) => Math.abs(t - peakMinute));
   return {setActive(selected) {
     active = selected;
     if (active) redraw(); else stop();
   }};
-})();
+}
+
+const photometryViews = {
+  peg: createPhotometryView('peg', deltaScuti.peg, 'r′', 'C2', 35),
+  eri: createPhotometryView('eri', deltaScuti.eri, 'V', 'C3', 26),
+  bl: createPhotometryView('bl', blCamData, 'V', 'C2', 30)
+};

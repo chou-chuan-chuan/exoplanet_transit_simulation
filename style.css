@@ -598,3 +598,39 @@ summary { cursor: pointer; font-weight: 700; font-size: 1.1rem; padding: 8px 0; 
 @media (max-width: 850px) {
   .bl-plots { grid-template-columns: minmax(0, 1fr); }
 }
+
+.comparison-layout { display: grid; grid-template-columns: minmax(0, 1.9fr) minmax(340px, 1fr); gap: 16px; margin-top: 16px; }
+.comparison-layout .card-heading { flex-wrap: wrap; }
+.comparison-layout .pulse-caption { margin-bottom: 0; font-size: .88rem; }
+#compareBand { width: auto; margin-left: .35em; }
+#comparePlot { width: 100%; height: clamp(320px, 31vw, 440px); display: block; background: var(--field); cursor: crosshair; }
+#comparePlot text { fill: #d6dce2; font: 15px var(--font-ui); }
+#compareRows label { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 6px; padding: 16px 0; cursor: pointer; border-bottom: 1px solid var(--border); }
+#compareRows input {
+  appearance: none;
+  width: 16px;
+  height: 16px;
+  border: 1px solid var(--series);
+  border-radius: 4px;
+  cursor: pointer;
+}
+#compareRows input:checked {
+  background: var(--series) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3 8l4 5 6-10' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+@media (forced-colors: active) {
+  #compareRows input { appearance: auto; }
+}
+#compareRows strong, #compareRows output { color: var(--series); font-weight: 400; }
+#compareRows small { grid-column: 2/-1; color: #cbd1d7; }
+#compareRows .muted { opacity: .6; }
+#compareRows .muted output { visibility: hidden; }
+@media(max-width: 900px) {
+  .comparison-layout { grid-template-columns: minmax(0, 1fr); }
+  #compareRows label { padding: 10px 0; }
+}
+@media(max-width: 480px) {
+  #pulseCases { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  #pulseCases button { padding-inline: 4px; }
+  #compareCase { grid-column: 1/-1; }
+  #compareRows label { font-size: .88rem; }
+}
