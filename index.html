@@ -8,7 +8,7 @@
   <link rel="icon" type="image/png" sizes="512x512" href="assets/branding/favicon.png">
   <link rel="apple-touch-icon" href="assets/branding/favicon.png">
   <link rel="preload" href="assets/fonts/quanfangwei-supplement/QuanFangweiSupplementScript-Regular.woff2?v=1.048" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="style.css?v=pulsators">
+  <link rel="stylesheet" href="style.css?v=compare">
 </head>
 <body>
   <header class="site-header">
@@ -31,6 +31,9 @@
   <nav id="pulseCases" class="mode-switch" aria-label="Pulsating star" hidden>
     <button id="cyCase" type="button" class="primary-button" aria-pressed="true">CY Aquarii</button>
     <button id="blCase" type="button" class="secondary-button" aria-pressed="false">BL Cam</button>
+    <button id="pegCase" type="button" class="secondary-button" aria-pressed="false">ZTF · Pegasus</button>
+    <button id="eriCase" type="button" class="secondary-button" aria-pressed="false">CSS · Eridanus</button>
+    <button id="compareCase" type="button" class="secondary-button" aria-pressed="false">Compare Pulsating Stars</button>
   </nav>
   <details id="physics" class="physics plot-card"><summary>Physics &amp; Equations</summary><div id="equations"></div></details>
   <main id="transitPanel" class="app-shell">
@@ -134,7 +137,7 @@
         </div>
         <div class="cas-key"><span>4,657 K · cooler</span><span>5,200 K · hotter</span></div>
         <label class="cas-front">In front at phase zero
-          <select id="casFront"><option value="0">Cooler star</option><option value="0.5">Hotter star</option></select>
+          <select id="casFront"><option value="0">Cooler star</option><option value="0.5" selected>Hotter star</option></select>
         </label>
         <p class="reset-note">Only one minimum was observed. Switch the foreground star to compare the two possible alignments.</p>
       </article>
@@ -234,11 +237,41 @@
     </div>
   </section>
 
+  <section id="comparePanel" class="pulse-shell" aria-label="Compare pulsating stars" hidden>
+    <div class="plot-card pulse-controls">
+      <div class="pulse-actions">
+        <button id="comparePlay" type="button" class="primary-button">Play phase</button>
+        <button id="comparePeak" type="button" class="secondary-button">Peak light</button>
+      </div>
+      <label class="pulse-slider">Phase
+        <input id="comparePhase" type="range" min="-0.5" max="0.5" step="0.001" value="0">
+        <output for="comparePhase" id="compareValue">0.000</output>
+      </label>
+      <label>CY Aquarii <select id="compareBand"><option value="g">g′</option><option value="r">r′</option></select></label>
+    </div>
+    <div class="comparison-layout">
+      <article class="plot-card">
+        <div class="card-heading">
+          <h2>Light curves at the same phase</h2>
+          <div class="pulse-legend"><label><input id="comparePoints" type="checkbox"> LOT points</label>
+            <label><input id="compareShape" type="checkbox"> Equal amplitudes</label></div>
+        </div>
+        <svg id="comparePlot" role="img" aria-label="Four-harmonic fits aligned at peak brightness"></svg>
+        <p class="pulse-caption">Each line follows a four-harmonic fit to Lulin observations. Dashes mark the gap in Pegasus. The filters differ, so colour can affect the measured amplitude.</p>
+      </article>
+      <article class="plot-card">
+        <div class="card-heading"><h2>Stars at the cursor</h2><span>Show or hide</span></div>
+        <div id="compareRows"></div>
+        <p class="reset-note">Rise time runs from the faintest point to the next peak. All values here use the fits, even with equal amplitudes selected.</p>
+      </article>
+    </div>
+  </section>
+
   <footer class="site-footer">
     Circular-orbit transit model · midpoint annulus integration · quadratic limb darkening
   </footer>
 
-  <script src="physics.js?v=pulsators"></script>
+  <script src="physics.js?v=compare"></script>
   <script src="app.js?v=stacked-math"></script>
   <script src="binary-model.js"></script>
   <script src="assets/cy-aquarii/cycle.js"></script>
@@ -248,8 +281,11 @@
   <script src="assets/v1107-cas/lot.js"></script>
   <script src="v1107.js?v=lot-comparison"></script>
   <script src="assets/bl-cam/lot.js"></script>
-  <script src="bl-cam.js"></script>
-  <script src="binary-ui.js?v=pulsators"></script>
+  <script src="assets/delta-scuti/lot.js"></script>
+  <script src="light-curves.js"></script>
+  <script src="bl-cam.js?v=compare"></script>
+  <script src="compare.js"></script>
+  <script src="binary-ui.js?v=compare"></script>
   <script src="assets/cy-aquarii/frequencies.js"></script>
   <script src="fourier.js"></script>
 </body>
