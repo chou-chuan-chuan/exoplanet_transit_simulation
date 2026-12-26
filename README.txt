@@ -78,12 +78,21 @@ model_cycle.csv and wraps the final interval to phase zero. A single phase
 drives the disk, temperature, radius, curve markers and magnitude readouts.
 Physics & Equations links the temperature and radial-velocity sources.
 
-To regenerate assets/cy-aquarii/cycle.js from the scientific inputs:
-  python tools/prepare-cy-aquarii.py STELLAR_DIRECTORY MEASUREMENT_DIRECTORY
-Supply the directory containing model_cycle.csv and the directory containing
-Measurements_CYAqr_gp.xls and Measurements_CYAqr_rp.xls. Only numpy and
-astropy are required. The preparation reads the source tables without editing
-them. It uses the LOT peak cut, BJD_TDB folding and inverse-variance-weighted
-four-harmonic centring from animate_cycle.py. Stored model and observation
-values are rounded to seven decimal places. The fitted amplitudes use the
-original precision and errors. Run node --test tests/*.cjs to check the data.
+Select Explore the Fourier fits in CY Aquarii. Choose Lulin LOT g′ or r′ and
+choose Peak only to zoom in on the fitted maximum. Compare orders 4 and 8.
+The empirical fits use weighted differential photometry at a fixed 87.8953674
+minute period. The full prediction and the fitted maximum use barycentric
+timing for the O minus C calculation. The horizontal axis uses elapsed UTC
+minutes. Eight harmonics describe the light curve of this single maximum.
+The independent temperature and radius model retains its three-harmonic
+radial velocity input. The TESS frequency spectrum retains its own fits.
+
+Regenerate the data using the unzipped eight-harmonic paper tables with
+NumPy installed. Run the following command in the simulator directory.
+
+  python tools/prepare-cy-aquarii.py REPORT_DIRECTORY
+
+The generator reads the model cycle, folded LOT data, report
+fit and timing tables, and order comparisons. It writes the simulator data
+in assets/cy-aquarii/cycle.js. All observational inputs remain unchanged.
+Run node --test tests/*.cjs to check the browser data and physical models.

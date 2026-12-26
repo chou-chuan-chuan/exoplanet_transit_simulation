@@ -3,7 +3,7 @@
 const lightCurves = {
   fit(coefficients, cycles) {
     let mag = coefficients[0];
-    for (let k = 1; k <= 4; k++) {
+    for (let k = 1; 2*k < coefficients.length; k++) {
       const angle = 2 * Math.PI * k * cycles;
       mag += coefficients[2*k-1] * Math.cos(angle) + coefficients[2*k] * Math.sin(angle);
     }

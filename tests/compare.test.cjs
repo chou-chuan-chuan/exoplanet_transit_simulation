@@ -3,9 +3,9 @@ const assert = require('node:assert/strict');
 const {readFileSync} = require('node:fs');
 const {join} = require('node:path');
 const {runInNewContext} = require('node:vm');
-const {deltaScuti, lightCurves} = runInNewContext(
-  ['assets/delta-scuti/lot.js', 'light-curves.js'].map(file =>
-    readFileSync(join(__dirname, '..', file), 'utf8')).join('\n') + '\n({deltaScuti, lightCurves})'
+const {deltaScuti, cyAquariiData, lightCurves} = runInNewContext(
+  ['assets/delta-scuti/lot.js', 'assets/cy-aquarii/cycle.js', 'light-curves.js'].map(file =>
+    readFileSync(join(__dirname, '..', file), 'utf8')).join('\n') + '\n({deltaScuti, cyAquariiData, lightCurves})'
 );
 
 test('October 30 photometry preserves exposure count, coverage, mean and raw range', () => {
@@ -22,9 +22,9 @@ test('October 30 photometry preserves exposure count, coverage, mean and raw ran
 });
 
 test('Folded fits align at peak, preserve amplitude and join across the phase boundary', () => {
-  for (const [id, amplitude] of Object.entries({peg:'0.277', eri:'0.149', g:'0.817', r:'0.596'})) {
-    const d = deltaScuti[id];
-    const phase = d.peakPhase ?? d.peakMinute*d.frequency/1440;
+  for (const [id, amplitude] of Object.entries({peg:'0.277', eri:'0.149', g:'0.832', r:'0.606'})) {
+    const d = deltaScuti[id] || cyAquariiData.lot[id].fits[8];
+    const phase = d.peakMinute*(d.frequency || cyAquariiData.frequency)/1440;
     const fit = p => lightCurves.fit(d.coefficients, p+phase);
     const points = Array.from({length:5001}, (_,i) => fit(i/5000-.5));
     assert.ok(Math.abs(fit(0)-Math.min(...points)) < 1e-7);

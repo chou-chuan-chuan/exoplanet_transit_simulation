@@ -98,9 +98,9 @@ function updateEquations(mode = 'transit', p = {}) {
     }
     add('Fitting the pulse shape', [
       'm(θ) = a₀ + ∑ [aₖ cos(kθ) + bₖ sin(kθ)]',
-      `θ = ${fraction('2πt', 'P')},   k = 1, 2, 3, 4`,
+      `θ = ${fraction('2πt', 'P')},   k = 1, …, ${compare ? "K" : "4"}`,
       'A = m<sub>faint</sub> − m<sub>bright</sub>'
-    ], 'We fit four harmonics to the Lulin magnitudes by unweighted least squares at a fixed period. The peak-to-peak amplitude A measures the fitted range. Raw extremes can include noise. The harmonics describe the shape of the light curve and do not establish separate pulsation modes.', []);
+    ], (compare ? 'CY Aquarii uses eight harmonics with inverse-variance weights. The other three stars use unweighted four-harmonic fits. ' : 'We fit four harmonics by unweighted least squares. ') + 'Each star has a fixed reference period. The peak-to-peak amplitude A measures the fitted range. Raw extremes can include noise. The harmonics describe the shape of the light curve and do not establish separate pulsation modes.', []);
     if (compare) add('Comparing shapes across filters', [
       'Δm = m − a₀', `S = ${fraction('m<sub>faint</sub> − m', 'A')}`
     ], 'The default chart subtracts each fit’s full-cycle mean a₀ from the curve and its measurements. Equal amplitudes maps the faintest fitted value to 0 and the brightest to 1. Measured points can fall outside that range. The rise time runs from minimum light to the next maximum. The CY Aquarii curve here uses the Lulin fit in the selected filter. Its individual simulation uses a temperature and radius model.', []);
@@ -147,7 +147,15 @@ function updateEquations(mode = 'transit', p = {}) {
     add('Testing the curves with Lulin photometry', [
       'A = m<sub>faint</sub> − m<sub>bright</sub>',
       'ΔA = A<sub>g′</sub> − A<sub>r′</sub>'
-    ], 'Lines show the independent model prediction. Points show Lulin differential photometry with target peak counts below 55,000 ADU (272 g′ and 270 r′). Each observed band is centred on the constant term of its uncertainty-weighted four-harmonic fit. The full-cycle model amplitudes are 0.763 and 0.566 mag (ΔA = 0.197 mag). Fitting the model at the actual exposure phases with the same weights gives ΔA = 0.202 mag, compared with 0.220 mag measured at Lulin.', []);
+    ], 'Lines show the independent model prediction. Points show Lulin differential photometry with target peak counts below 55,000 ADU (272 g′ and 270 r′). Each observed band is centred on the constant term of its inverse-variance-weighted eight-harmonic fit. The full-cycle model amplitudes are 0.763 and 0.566 mag (ΔA = 0.197 mag). Fitting the model at the actual exposure phases with the same weights gives ΔA = 0.202 mag, compared with 0.226 mag measured at Lulin. Thus the matched model accounts for about 89% of the observed difference.', []);
+    add('Choosing the Fourier order for CY Aquarii', [
+      'm(t) = a₀ + ∑ [aₖ cos(kθ) + bₖ sin(kθ)]',
+      'θ = 2π f t,   k = 1, …, K',
+      'BIC = χ² + (2K + 1) ln N'
+    ], 'We fit each band separately against elapsed time at fixed frequency f. Each additional harmonic costs two parameters. Both bands have their lowest BIC at K = 8 among orders 1–20. The estimate assumes independent Gaussian errors. We also predict one withheld phase bin at a time, using inverse-variance weights. With 24 bins and four different bin origins the combined prediction error reaches its minimum at eight harmonics. Changing the bin width favours orders eight to ten.', []);
+    add('Timing a single maximum', [
+      'O − C = fitted peak time − predicted peak time'
+    ], 'For the October 16 observations the full ephemeris predicts peak light at 13:20:42 UTC. We convert both times to BJD on the TDB scale to compute O − C. The eight-harmonic fits put the maximum 79 s early in g′ and 75 s early in r′. A local quartic fitted over minutes 70–86 gives 75 s and 63 s early. Both filters sample one event. Detector response and the extrapolated ephemeris limit the interpretation.', ['cyTiming']);
   } else if (mode === 'binary') {
     add('Mass, period and the barycenter', [`a³ = ${fraction('G(M₁ + M₂)P²', '4π²')}`, `a₁ = ${fraction('a M₂', 'M₁ + M₂')}`, `a₂ = ${fraction('a M₁', 'M₁ + M₂')}`], 'The period P and total mass set the relative semimajor axis a. The stars lie on opposite sides of the barycenter, with the more massive star following the smaller orbit.', ['dynamics', 'binary']);
     add(p.e ? 'Eccentric orbit' : 'Circular orbit', [`M = ${phaseAngle} = E − e sin E`, `X = a(cos E − e),   Y = a${squareRoot('1 − e²')} sin E`], 'M is mean anomaly and E is eccentric anomaly. Time is measured from periastron for an eccentric orbit. For the default circular orbit, E = M and phase zero lies along +x.', ['kepler']);

@@ -1,82 +1,74 @@
-"""Build offline chart data from model_cycle.csv and the two LOT AstroImageJ tables.
+"""Build the simulator's CY Aquarii data from the unpacked eight-harmonic article.
 
-Usage: python tools/prepare-cy-aquarii.py STELLAR_DIRECTORY MEASUREMENT_DIRECTORY
-Dependencies: numpy and astropy. Inputs are read only.
+Usage: python tools/prepare-cy-aquarii.py REPORT_DIRECTORY
+Dependency: NumPy. Rebuild the scientific tables with the article's run.py.
+The phase plot uses BJD_TDB; the empirical fit uses elapsed observer minutes.
 """
 import argparse
 import csv
 import json
+from datetime import datetime, timezone
 from pathlib import Path
 
 import numpy as np
-from astropy import units as u
-from astropy.coordinates import EarthLocation, SkyCoord
-from astropy.time import Time
-from astropy.utils import iers
-
-FREQ = 16.383116
-# Lian et al. (2025), Eq. 6 and Table 3, evaluated at E=576204 for the LOT night.
-# Linear BJD + secular term + two light-time terms = 2461330.0611196873.
-EPOCH = 2461330.06112
-SITE = EarthLocation.from_geodetic((120 + 52/60 + 25/3600)*u.deg,
-                                   (23 + 28/60 + 7/3600)*u.deg, 2862*u.m)
-TARGET = SkyCoord("22h37m47.852s +01d32m03.806s")
-iers.conf.auto_download = False
-iers.conf.auto_max_age = None
 
 
-def design(phase):
-    angle = 2*np.pi*np.outer(phase, np.arange(1, 5))
-    return np.column_stack((np.ones(len(phase)), np.cos(angle), np.sin(angle)))
+def fit(phase, y, error, order):
+    angle = 2 * np.pi * np.outer(phase, np.arange(1, order+1))
+    x = np.column_stack([np.ones(len(y)), np.cos(angle), np.sin(angle)])
+    coef = np.linalg.lstsq(x/error[:, None], y/error, rcond=None)[0]
+    # The browser expects [mean, cos_1, sin_1, cos_2, sin_2, ...].
+    alternating = np.r_[coef[0], coef[1:].reshape(2, -1).T.ravel()]
+    return alternating.tolist(), 1000 * np.mean((y-x@coef)**2)**.5
 
 
-def load_band(path, grid, model):
-    with path.open() as stream:
-        rows = [r for r in csv.DictReader(stream, delimiter="\t") if float(r["Peak_T1"]) < 55000]
-    def column(key):
-        return np.array([float(r[key]) for r in rows])
-    utc = Time(column("JD_UTC"), format="jd", scale="utc", location=SITE)
-    # Use the bundled IERS A table offline, including its prediction interval.
-    with iers.earth_orientation_table.set(iers.IERS_A.open(iers.IERS_A_FILE)):
-        bjd = (utc.tdb + utc.light_travel_time(TARGET)).jd
-    phase = ((bjd - EPOCH)*FREQ) % 1
-    flux = column("rel_flux_T1")
-    mag = -2.5*np.log10(flux)
-    err = (2.5/np.log(10))*column("rel_flux_err_T1")/flux
-    matrix = design(phase)
-    def fit(values):
-        return np.linalg.lstsq(matrix/err[:, None], values/err, rcond=None)[0]
-    observed = fit(mag)
-    sampled = fit(np.interp(phase, grid, model))
-    points = np.column_stack((phase, mag - observed[0])).round(7).tolist()
-    return points, [float(np.ptp(design(grid) @ coef)) for coef in (observed, sampled)]
+def build(root):
+    def load(name):
+        with (root / (name+'.csv')).open() as stream:
+            return list(csv.DictReader(stream))
+
+    period = json.loads((root/'coefficients.json').read_text())['period_min']
+    meta = json.loads((root/'observing.json').read_text())
+    residuals = load('peak_times')
+    stamp = datetime.fromisoformat(residuals[0]['UTC_predicted']).replace(tzinfo=timezone.utc)
+    prediction = ((stamp.timestamp()/86400+2440587.5) - meta['start_jd_utc'])*1440
+    model = np.genfromtxt(root/'model_cycle.csv', delimiter=',', names=True)
+    assert np.allclose(model['phase'], np.linspace(0, 1, 2001))
+    cycle = np.column_stack([model[k] for k in ('temperature_K','radius_Rsun','g_relative_mag','r_relative_mag')])
+    assert np.allclose(cycle[0], cycle[-1], atol=1e-8, rtol=0)
+    amplitudes = {r['case']: r for r in load('amplitudes')}
+    lot, obs, fitted = {}, {}, {}
+    scores = {r['K']: [float(r['delta_bic_known']), float(r['cv24_rms_sigma'])]
+              for r in load('common_order')}
+    for b, n in [('g',272), ('r',270)]:
+        d = np.genfromtxt(root/f'lot_{b}.csv', names=True, delimiter=',')
+        assert len(d) == n and np.all(d['error_mag']>0)
+        obs[b] = np.column_stack([d['prediction_phase']%1,d['prediction_mag']]).round(7).tolist()
+        fitted[b] = [float(amplitudes[x+'_8harm_55000ADU'][b+'_ptp_mag']) for x in ('LOT','model_sampled')]
+        fits = {}
+        for row in load('orders_by_band'):
+            if row['band'] != b:
+                continue
+            k = int(row['K'])
+            c, rms = fit(d['phase'],d['differential_mag'],d['error_mag'],k)
+            assert abs(rms-float(row['rms_mmag'])) < .00001
+            fits[k] = dict(coefficients=np.round(c,12).tolist(), rms=rms,
+                           amplitude=float(row['amp_mag']), peakMinute=float(row['peak_min']),
+                           offset=float(row['O_minus_C_full_s']))
+        assert set(fits) == set(range(1,21))
+        poly = next(r for r in residuals if r['band']==b and r['half_window_min']=='8')
+        lot[b] = dict(points=np.column_stack([d['minutes'],d['differential_mag']]).round(7).tolist(),
+                      fits=fits, quartic=float(poly['O_minus_C_full_s']))
+    return dict(frequency=1440/period,epoch=2461330.06112,meanRadius=1.60,
+                cycle=cycle[:-1].round(7).tolist(), observations=obs, fitted=fitted,
+                lot=lot, scores=scores, predictedMinute=prediction, duration=meta['duration_min'])
 
 
-def main():
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("stellar", type=Path)
-    parser.add_argument("measurements", type=Path)
-    args = parser.parse_args()
-    data = np.genfromtxt(args.stellar / "model_cycle.csv", delimiter=",", names=True)
-    grid = data["phase"]
-    assert np.allclose(grid, np.linspace(0, 1, len(grid)), atol=1e-12, rtol=0)
-    keys = ["temperature_K", "radius_Rsun", "g_relative_mag", "r_relative_mag"]
-    samples = np.column_stack([data[k] for k in keys])
-    assert np.allclose(samples[0], samples[-1], atol=1e-8, rtol=0)
-    obs, fits = {}, {}
-    for band in "gr":
-        obs[band], fits[band] = load_band(args.measurements / f"Measurements_CYAqr_{band}p.xls",
-                                          grid, data[f"{band}_relative_mag"])
-    output = dict(frequency=FREQ, epoch=EPOCH, meanRadius=1.60,
-                  cycle=np.round(samples[:-1], 7).tolist(), observations=obs, fitted=fits)
-    target = Path(__file__).resolve().parents[1] / "assets/cy-aquarii/cycle.js"
-    with target.open("w") as stream:
-        stream.write("// Generated by tools/prepare-cy-aquarii.py. Rows: T (K), R (solar), g′, r′ (mag).\n")
-        stream.write("const cyAquariiData = " + json.dumps(output, separators=(",", ":"), allow_nan=False) + ";\n")
-    for i in [np.argmin(samples[:,2]), np.argmin(samples[:,3]), np.argmax(samples[:,1])]:
-        print("phase", grid[i], samples[i])
-    print("model amplitudes", np.ptp(samples[:, 2:], axis=0), "fits", fits)
-    print("observations", {b:len(obs[b]) for b in "gr"})
-
-if __name__ == "__main__":
-    main()
+if __name__ == '__main__':
+    parser=argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('report_directory',type=Path)
+    data=build(parser.parse_args().report_directory)
+    dest=Path(__file__).resolve().parents[1]/'assets/cy-aquarii/cycle.js'
+    dest.write_text('// Generated by tools/prepare-cy-aquarii.py from the LOT article tables.\n'
+                    'const cyAquariiData = '+json.dumps(data, separators=(',',':'), allow_nan=False)+';\n')
+    print('Cadence-matched amplitudes, observed and predicted',data['fitted'])
