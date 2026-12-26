@@ -14,13 +14,13 @@ const compareStars = (() => {
   function prepare(star) {
     const cy = star.id === 'cy';
     const band = $('Band').value;
-    const data = cy ? deltaScuti[band] : star.data;
+    const data = cy ? cyAquariiData.lot[band].fits[8] : star.data;
     const period = 1440 / (cy ? cyAquariiData.frequency : data.frequency);
-    const peak = cy ? data.peakPhase : data.peakMinute / period;
+    const peak = data.peakMinute / period;
     const fit = p => lightCurves.fit(data.coefficients, p + peak) - data.coefficients[0];
-    const samples = cy ? cyAquariiData.observations[band] : data.samples;
+    const samples = cy ? cyAquariiData.lot[band].points : data.samples;
     const points = samples.map(([time, mag]) => {
-      const p = (cy ? time : time/period) - peak;
+      const p = time/period - peak;
       return [p - Math.floor(p + .5), mag - data.coefficients[0]];
     });
     const cycle = Array.from({length:5000}, (_, i) => fit(i/5000));

@@ -46,10 +46,6 @@ def prepare(path, period, check, expected):
 # VSX 1547669 and 365811. Use the published period, even for the partial cycle.
 data = dict(peg=prepare(sys.argv[1], .0810688, 'C2', 162),
             eri=prepare(sys.argv[2], .091028, 'C3', 294))
-cy = (assets / 'cy-aquarii/cycle.js').read_text().split('const cyAquariiData = ')[1]
-for band, samples in json.loads(cy.strip().rstrip(';'))['observations'].items():
-    phase, mag = np.array(samples).T[:2]
-    data[band] = fit(phase, mag)
 out = assets / 'delta-scuti/lot.js'
 out.parent.mkdir(exist_ok=True)
 out.write_text('// LOT rows: elapsed minutes, relative magnitude, check magnitude.\n'
